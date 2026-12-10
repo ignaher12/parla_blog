@@ -1,0 +1,123 @@
+---
+// Opiniones de viajeras: en video (YouTube/Instagram) o en texto. Mientras no
+// haya material real, se ven los lugares reservados.
+import { getContenido } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+import Reservado from "./Reservado.astro";
+
+interface Props {
+	titulo?: boolean;
+}
+const { titulo = true } = Astro.props;
+const { testimonios } = getContenido();
+
+/** Convierte un link de YouTube en su URL de embed (sin cookies). */
+function embedYoutube(url: string) {
+	const id = url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.[1];
+	return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+}
+---
+
+<section class="seccion seccion-tinta" id="opiniones">
+	<div class="contenedor">
+		{
+			titulo && (
+				<div class="encabezado">
+					<div>
+						<span class="antetitulo">Opiniones</span>
+						<h2>
+							Lo cuentan <span class="acento">ellas</span>
+						</h2>
+					</div>
+					<p>Viajeras que ya viajaron con nosotras. Sus palabras dicen más que las nuestras.</p>
+				</div>
+			)
+		}
+		<div class="grilla">
+			{
+				testimonios.map((t) => {
+					const embed = t.video ? embedYoutube(t.video) : null;
+					return (
+						<figure class="testimonio">
+							{embed ? (
+								<iframe src={embed} title={`Testimonio de ${t.nombre}`} loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen />
+							) : (
+								<Reservado tipo="video" etiqueta="Video testimonio (lugar reservado)" proporcion="9 / 12" />
+							)}
+							<blockquote>
+								<Icono nombre="comillas" class="comillas" />
+								<p>{t.texto}</p>
+							</blockquote>
+							<figcaption>
+								<b>{t.nombre}</b>
+								<span>{t.viaje}</span>
+							</figcaption>
+						</figure>
+					);
+				})
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 24px;
+	}
+	.testimonio {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	iframe {
+		width: 100%;
+		aspect-ratio: 9 / 12;
+		border: 0;
+		border-radius: var(--radio);
+		background: #000;
+	}
+	.testimonio :global(.reservado) {
+		background:
+			radial-gradient(circle at 30% 20%, rgb(255 255 255 / 10%), transparent 55%),
+			repeating-linear-gradient(135deg, #1d2622 0 14px, #18201c 14px 28px);
+		color: #7fd1ad;
+	}
+	.testimonio :global(.reservado span) {
+		color: #a9d9c3;
+	}
+	blockquote {
+		margin: 0;
+		position: relative;
+	}
+	blockquote p {
+		font-family: var(--f-acento);
+		font-style: italic;
+		font-size: 1.15rem;
+		line-height: 1.45;
+		color: var(--papel);
+		margin: 0;
+	}
+	blockquote :global(.comillas) {
+		width: 28px;
+		height: 28px;
+		color: #7fd1ad;
+		margin-bottom: 6px;
+	}
+	figcaption {
+		display: grid;
+		font-size: 0.92rem;
+		color: #a3ada8;
+	}
+	figcaption b {
+		color: var(--papel);
+	}
+	@media (max-width: 900px) {
+		.grilla {
+			grid-template-columns: 1fr;
+			max-width: 480px;
+		}
+	}
+</style>

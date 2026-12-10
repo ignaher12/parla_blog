@@ -1,0 +1,232 @@
+---
+// "Adónde ir según el mes": doce pestañas, todas renderizadas en el HTML (para
+// Google); el JS solo cambia cuál se ve. Suma las salidas grupales de ese mes.
+import { mesNombre, mesTitulo } from "../../lib/contenido";
+import { fechaCorta } from "../../lib/formato";
+import { mesDeSalida, type Salida } from "../../lib/salidas";
+import { getContenido } from "../../lib/sitio";
+
+interface Props {
+	salidas: Salida[];
+}
+const { salidas } = Astro.props;
+const { meses } = getContenido();
+const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
+---
+
+<section class="seccion seccion-menta" id="cuando-viajar">
+	<div class="contenedor">
+		<div class="encabezado">
+			<div>
+				<span class="antetitulo">Inspiración</span>
+				<h2>Adónde ir <span class="acento">según el mes</span></h2>
+			</div>
+			<p>Cada época tiene su destino ideal. Elegí cuándo podés viajar y te contamos adónde conviene ir.</p>
+		</div>
+
+		<div class="pestanas" role="tablist" aria-label="Meses">
+			{
+				meses.map((_, i) => (
+					<button
+						type="button"
+						role="tab"
+						id={`mes-tab-${i + 1}`}
+						aria-controls={`mes-${i + 1}`}
+						aria-selected={i + 1 === inicial ? "true" : "false"}
+						tabindex={i + 1 === inicial ? 0 : -1}
+						data-mes={i + 1}
+					>
+						{mesTitulo(i + 1).slice(0, 3)}
+					</button>
+				))
+			}
+		</div>
+
+		{
+			meses.map((m, i) => {
+				const n = i + 1;
+				const delMes = salidas.filter((s) => mesDeSalida(s) === n);
+				return (
+					<div class="panel" role="tabpanel" id={`mes-${n}`} aria-labelledby={`mes-tab-${n}`} hidden={n !== inicial}>
+						<div class="intro">
+							<p class="mes">{mesTitulo(n)}</p>
+							<h3>{m.titulo}</h3>
+							<p>{m.texto}</p>
+							<a class="enlace-flecha" href={`/cuando-viajar/${mesNombre(n)}/`}>
+								Viajar en {mesNombre(n)}
+							</a>
+						</div>
+						<ul class="destinos">
+							{m.destinos.map((d) => (
+								<li>
+									<b>{d.nombre}</b>
+									<span>{d.porque}</span>
+								</li>
+							))}
+						</ul>
+						<div class="salidas">
+							<p class="rotulo">Salidas grupales en {mesNombre(n)}</p>
+							{delMes.length ? (
+								<ul>
+									{delMes.map((s) => (
+										<li>
+											<a href={`/salidas-grupales/${s.slug}/`}>
+												<span class="f">{fechaCorta(s.fechaInicio)}</span>
+												<span>{s.titulo}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							) : (
+								<p class="vacio">Este mes no tenemos salida grupal, pero te armamos el viaje a medida.</p>
+							)}
+						</div>
+					</div>
+				);
+			})
+		}
+	</div>
+</section>
+
+<style>
+	.pestanas {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		gap: 6px;
+		margin-bottom: 20px;
+	}
+	.pestanas button {
+		font-family: var(--f-titulo);
+		font-weight: 700;
+		font-size: 1.15rem;
+		text-transform: uppercase;
+		padding: 12px 0;
+		border-radius: 12px;
+		border: 0;
+		background: var(--blanco);
+		color: var(--tinta-suave);
+		cursor: pointer;
+	}
+	.pestanas button[aria-selected="true"] {
+		background: var(--verde);
+		color: #fff;
+	}
+	.panel {
+		display: grid;
+		grid-template-columns: 1.1fr 1.2fr 1fr;
+		gap: 28px;
+		background: var(--blanco);
+		border-radius: var(--radio);
+		padding: clamp(22px, 3vw, 36px);
+		box-shadow: var(--sombra);
+	}
+	.panel[hidden] {
+		display: none;
+	}
+	.mes {
+		font-family: var(--f-acento);
+		font-style: italic;
+		font-size: 1.3rem;
+		color: var(--verde);
+		margin: 0;
+	}
+	.intro h3 {
+		font-size: 2rem;
+		margin: 0.15em 0 0.4em;
+	}
+	.intro p {
+		color: var(--tinta-suave);
+	}
+	.destinos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 14px;
+		align-content: start;
+	}
+	.destinos li {
+		display: grid;
+		gap: 2px;
+		padding: 14px 16px;
+		border-radius: 12px;
+		background: var(--menta);
+	}
+	.destinos b {
+		font-size: 1.05rem;
+	}
+	.destinos span {
+		color: var(--tinta-suave);
+		font-size: 0.93rem;
+	}
+	.rotulo {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	.salidas ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 8px;
+	}
+	.salidas a {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		text-decoration: none;
+		font-weight: 700;
+		padding: 10px 12px;
+		border: 1px solid var(--linea);
+		border-radius: 12px;
+	}
+	.salidas a:hover {
+		border-color: var(--verde);
+	}
+	.f {
+		font-family: var(--f-titulo);
+		text-transform: uppercase;
+		background: var(--tinta);
+		color: var(--papel);
+		border-radius: 8px;
+		padding: 4px 8px;
+		flex: none;
+	}
+	.vacio {
+		color: var(--tinta-suave);
+		font-size: 0.95rem;
+	}
+	@media (max-width: 960px) {
+		.pestanas {
+			grid-template-columns: repeat(6, 1fr);
+		}
+		.panel {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	const tabs = [...document.querySelectorAll<HTMLButtonElement>("#cuando-viajar [role=tab]")];
+	const elegir = (tab: HTMLButtonElement) => {
+		for (const t of tabs) {
+			const activa = t === tab;
+			t.setAttribute("aria-selected", String(activa));
+			t.tabIndex = activa ? 0 : -1;
+			document.getElementById(t.getAttribute("aria-controls")!)?.toggleAttribute("hidden", !activa);
+		}
+	};
+	tabs.forEach((t, i) => {
+		t.addEventListener("click", () => elegir(t));
+		t.addEventListener("keydown", (e) => {
+			const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+			if (!d) return;
+			const sig = tabs[(i + d + tabs.length) % tabs.length];
+			elegir(sig);
+			sig.focus();
+		});
+	});
+</script>

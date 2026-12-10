@@ -71,6 +71,13 @@ const MIGRACIONES: string[] = [
 	);
 	CREATE INDEX historial_entidad ON historial (entidad, entidad_id, id DESC);
 	`,
+	`
+	CREATE TABLE cache_karta (
+		clave TEXT PRIMARY KEY,
+		valor TEXT NOT NULL,
+		actualizado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+	`,
 ];
 
 function migrar(d: DatabaseSync) {

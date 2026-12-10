@@ -1,0 +1,78 @@
+---
+import type { Pregunta } from "../../lib/contenido";
+
+interface Props {
+	preguntas: Pregunta[];
+	titulo?: string;
+}
+const { preguntas, titulo = "Preguntas frecuentes" } = Astro.props;
+---
+
+<section class="seccion" id="preguntas">
+	<div class="contenedor grilla">
+		<div>
+			<span class="antetitulo">Dudas</span>
+			<h2>{titulo}</h2>
+		</div>
+		<div class="lista">
+			{
+				preguntas.map((p, i) => (
+					<details open={i === 0}>
+						<summary>{p.pregunta}</summary>
+						<p>{p.respuesta}</p>
+					</details>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.grilla {
+		display: grid;
+		grid-template-columns: 1fr 1.6fr;
+		gap: 40px;
+	}
+	details {
+		overflow: hidden;
+		border-bottom: 1px solid var(--linea);
+		padding: 20px 0;
+	}
+	summary {
+		cursor: pointer;
+		list-style: none;
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		font-weight: 700;
+		font-size: 1.12rem;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::after {
+		content: "+";
+		font-size: 1.6rem;
+		line-height: 1;
+		color: var(--verde);
+		display: inline-block;
+		flex: none;
+		width: 1em;
+		text-align: center;
+		transition: transform 0.2s ease;
+	}
+	details[open] summary::after {
+		transform: rotate(45deg);
+	}
+	details p {
+		margin: 12px 0 0;
+		color: var(--tinta-suave);
+		max-width: 62ch;
+	}
+	@media (max-width: 860px) {
+		.grilla {
+			grid-template-columns: 1fr;
+			gap: 8px;
+		}
+	}
+</style>

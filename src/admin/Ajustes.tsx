@@ -1,11 +1,10 @@
 // Pantallas de Inicio, Contacto y Papelera.
 import { useEffect, useState } from 'preact/hooks';
-import { fechaHora } from '../lib/formato';
-import type { Asesora, Contacto, Inicio, Version } from '../lib/tipos';
+import type { Asesora, Contacto, Inicio } from '../lib/tipos';
 import { api } from './api';
 import { avisar, avisarError } from './avisos';
 import { Asa, Campo, Interruptor, SelectorImagen, Tarjeta, useOrdenable } from './componentes';
-import { ir, useCambiosSinGuardar } from './navegacion';
+import { useCambiosSinGuardar } from './navegacion';
 
 function useAjuste<T>(clave: string) {
 	const [valor, setValor] = useState<T | null>(null);
@@ -159,51 +158,5 @@ function ListaAsesoras(p: { asesoras: Asesora[]; alCambiar: (l: Asesora[]) => vo
 				+ Agregar asesora
 			</button>
 		</>
-	);
-}
-
-export function Papelera() {
-	const [items, setItems] = useState<Version[] | null>(null);
-	useEffect(() => {
-		api.get<Version[]>('/api/admin/papelera').then(setItems, avisarError);
-	}, []);
-	const recuperar = async (h: Version) => {
-		try {
-			const v = await api.post<{ id: number }>('/api/admin/papelera', { id: h.id });
-			avisar('Viaje recuperado. Quedó oculto: revisalo y publicalo cuando quieras.');
-			ir(`/viaje/${v.id}`);
-		} catch (e) {
-			avisarError(e);
-		}
-	};
-	return (
-		<div class="pagina">
-			<header class="pagina-cabecera">
-				<h1>Papelera</h1>
-				<p>Los viajes borrados quedan acá por si hay que recuperarlos.</p>
-			</header>
-			{!items ? (
-				<p class="cargando-pagina">Cargando…</p>
-			) : items.length === 0 ? (
-				<p class="vacio">La papelera está vacía.</p>
-			) : (
-				<ul class="versiones tarjeta">
-					{items.map((h) => (
-						<li key={h.id}>
-							<div>
-								<strong>{h.datos.titulo}</strong>
-								<span>
-									Borrado el {fechaHora(h.fecha)}
-									{h.usuario && ` por ${h.usuario}`}
-								</span>
-							</div>
-							<button type="button" class="boton" onClick={() => recuperar(h)}>
-								Recuperar
-							</button>
-						</li>
-					))}
-				</ul>
-			)}
-		</div>
 	);
 }

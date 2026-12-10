@@ -1,0 +1,140 @@
+---
+import { contacto, getContenido, NAVEGACION, whatsappUrl } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+
+const { asesoras, instagram } = contacto();
+const { negocio } = getContenido();
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+	<div class="contenedor">
+		<div class="arriba">
+			<div class="marca">
+				<img src="/imgs/logo.png" alt="" width="64" height="58" loading="lazy" />
+				<p class="palabra">Parla di Viaggi</p>
+				<p class="bajada">Agencia de viajes en {negocio.ciudad}. Viajes a medida y salidas grupales.</p>
+			</div>
+
+			<nav aria-label="Secciones">
+				<p class="titulo">El sitio</p>
+				<ul>
+					<li><a href="/">Inicio</a></li>
+					{NAVEGACION.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}
+				</ul>
+			</nav>
+
+			<div>
+				<p class="titulo">Hablemos</p>
+				<ul>
+					{
+						asesoras.map((a) => (
+							<li>
+								<a href={whatsappUrl(a.whatsapp)} target="_blank" rel="noopener">
+									<Icono nombre="whatsapp" /> {a.nombre}
+								</a>
+							</li>
+						))
+					}
+					<li>
+						<a href={instagram} target="_blank" rel="noopener">
+							<Icono nombre="instagram" /> Instagram
+						</a>
+					</li>
+					{negocio.email && <li><a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>}
+				</ul>
+				{
+					negocio.direccion && (
+						<p class="direccion">
+							<Icono nombre="pin" /> {negocio.direccion}, {negocio.ciudad}
+						</p>
+					)
+				}
+			</div>
+		</div>
+		<div class="abajo">
+			<span>© {anio} Parla di Viaggi · {negocio.ciudad}, {negocio.provincia}</span>
+			<span>Hecho con cariño, y con ganas de viajar.</span>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.pie {
+		background: var(--tinta);
+		color: #c9d1cd;
+		padding: 72px 0 120px;
+		font-size: 0.95rem;
+	}
+	.arriba {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr 1fr;
+		gap: 40px;
+	}
+	.marca img {
+		width: 64px;
+		border-radius: 50%;
+		background: #fff;
+		margin-bottom: 1rem;
+	}
+	.palabra {
+		font-family: var(--f-titulo);
+		font-weight: 800;
+		font-size: 2rem;
+		text-transform: uppercase;
+		color: var(--papel);
+		margin: 0 0 0.3rem;
+	}
+	.bajada {
+		max-width: 34ch;
+	}
+	.titulo {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #7fd1ad;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.55rem;
+	}
+	a {
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+	}
+	a:hover {
+		color: var(--papel);
+	}
+	:global(.pie svg) {
+		width: 1.1em;
+		height: 1.1em;
+	}
+	.direccion {
+		display: flex;
+		gap: 0.5em;
+		align-items: center;
+		margin-top: 1rem;
+	}
+	.abajo {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		margin-top: 56px;
+		padding-top: 24px;
+		border-top: 1px solid #2b322f;
+		font-size: 0.85rem;
+		color: #8b9590;
+	}
+	@media (max-width: 760px) {
+		.arriba {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

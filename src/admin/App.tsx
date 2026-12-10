@@ -1,16 +1,15 @@
 // Panel de administración de Parla di Viaggi.
 import { useEffect, useState } from 'preact/hooks';
-import { EditorContacto, EditorInicio, Papelera } from './Ajustes';
+import { EditorContacto, EditorInicio } from './Ajustes';
 import { api } from './api';
 import { Avisos } from './avisos';
 import { useRuta } from './navegacion';
-import { EditorViaje, ListaViajes } from './Viajes';
+import { ListaSalidas } from './Salidas';
 
 const MENU = [
-	{ ruta: '/', texto: 'Viajes', icono: '✈️' },
+	{ ruta: '/', texto: 'Salidas grupales', icono: '✈️' },
 	{ ruta: '/inicio', texto: 'Inicio', icono: '🏠' },
 	{ ruta: '/contacto', texto: 'Contacto', icono: '💬' },
-	{ ruta: '/papelera', texto: 'Papelera', icono: '🗑' },
 ];
 
 export default function App() {
@@ -20,16 +19,12 @@ export default function App() {
 		api.get<{ email: string }>('/api/admin/yo').then((r) => setEmail(r.email), () => {});
 	}, []);
 
-	const [camino, consulta = ''] = ruta.split('?');
-	const viaje = camino.match(/^\/viaje\/(\d+)$/);
-	const activa = viaje ? '/' : camino;
+	const [camino] = ruta.split('?');
 
 	let pantalla;
-	if (viaje) pantalla = <EditorViaje key={viaje[1]} id={Number(viaje[1])} nuevo={consulta.includes('nuevo')} />;
-	else if (camino === '/inicio') pantalla = <EditorInicio />;
+	if (camino === '/inicio') pantalla = <EditorInicio />;
 	else if (camino === '/contacto') pantalla = <EditorContacto />;
-	else if (camino === '/papelera') pantalla = <Papelera />;
-	else pantalla = <ListaViajes />;
+	else pantalla = <ListaSalidas />;
 
 	return (
 		<div class="panel">
@@ -41,7 +36,7 @@ export default function App() {
 				<ul>
 					{MENU.map((m) => (
 						<li key={m.ruta}>
-							<a href={`#${m.ruta}`} class={activa === m.ruta ? 'activa' : ''}>
+							<a href={`#${m.ruta}`} class={camino === m.ruta ? 'activa' : ''}>
 								<span aria-hidden="true">{m.icono}</span> {m.texto}
 							</a>
 						</li>

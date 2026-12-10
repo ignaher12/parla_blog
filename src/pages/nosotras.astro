@@ -1,0 +1,35 @@
+---
+import Sitio from "../layouts/Sitio.astro";
+import CabezaPagina from "../components/sitio/CabezaPagina.astro";
+import LlamadaFinal from "../components/sitio/LlamadaFinal.astro";
+import SeccionEquipo from "../components/sitio/SeccionEquipo.astro";
+import { esquemaMigas } from "../lib/seo";
+import { getContenido } from "../lib/sitio";
+import { markdownAHtml } from "../lib/texto";
+
+const c = getContenido();
+---
+
+<Sitio
+	titulo="Nosotras · Quiénes somos"
+	descripcion="Conocé al equipo de Parla di Viaggi, agencia de viajes de Mar del Plata: quiénes somos y cómo trabajamos cada viaje."
+	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Nosotras", url: "/nosotras/" }], Astro.site!)]}
+>
+	<CabezaPagina antetitulo="Quiénes somos" titulo={c.nosotras.titulo} />
+	<section class="contenedor">
+		<div class="prosa grande" set:html={markdownAHtml(c.nosotras.texto)} />
+	</section>
+	<section class="seccion">
+		<div class="contenedor">
+			<h2>El <span class="acento">equipo</span></h2>
+			<SeccionEquipo />
+		</div>
+	</section>
+	<LlamadaFinal />
+</Sitio>
+
+<style>
+	.grande {
+		font-size: 1.15rem;
+	}
+</style>

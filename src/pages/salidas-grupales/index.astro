@@ -1,0 +1,114 @@
+---
+import Sitio from "../../layouts/Sitio.astro";
+import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
+import TarjetaSalida from "../../components/sitio/TarjetaSalida.astro";
+import { MESES, mesTitulo } from "../../lib/contenido";
+import { listarSalidas, mesDeSalida } from "../../lib/salidas";
+import { esquemaMigas } from "../../lib/seo";
+
+const todas = await listarSalidas();
+const soloMujeres = Astro.url.searchParams.get("tipo") === "mujeres";
+const mesParam = Astro.url.searchParams.get("mes");
+const mes = mesParam ? MESES.indexOf(mesParam as (typeof MESES)[number]) + 1 : 0;
+const salidas = todas.filter((s) => (!soloMujeres || s.soloMujeres) && (!mes || mesDeSalida(s) === mes));
+const mesesConSalidas = [...new Set(todas.map(mesDeSalida))].sort((a, b) => a - b);
+
+const filtro = (p: Record<string, string | null>) => {
+	const q = new URLSearchParams();
+	const t = "tipo" in p ? p.tipo : soloMujeres ? "mujeres" : null;
+	const m = "mes" in p ? p.mes : mesParam;
+	if (t) q.set("tipo", t);
+	if (m) q.set("mes", m);
+	return `/salidas-grupales/${q.size ? `?${q}` : ""}`;
+};
+---
+
+<Sitio
+	titulo="Salidas grupales 2027"
+	descripcion="Calendario de salidas grupales de Parla di Viaggi: viajes con fecha fija y coordinación de la agencia, desde Mar del Plata. Muchas son exclusivas para mujeres."
+	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Salidas grupales", url: "/salidas-grupales/" }], Astro.site!)]}
+	noindex={!!mesParam || soloMujeres}
+>
+	<section class="cabeza">
+		<div class="contenedor">
+			<span class="antetitulo">Calendario</span>
+			<h1>Salidas <span class="acento">grupales</span></h1>
+			<p>Viajes con fecha fija, un grupo con ganas de lo mismo y la coordinación de Parla de punta a punta. ¿No encontrás tu fecha? Te armamos el viaje a medida.</p>
+
+			<div class="filtros" aria-label="Filtros">
+				<a href={filtro({ tipo: null })} class:list={["filtro", { activo: !soloMujeres }]}>Todas</a>
+				<a href={filtro({ tipo: "mujeres" })} class:list={["filtro", { activo: soloMujeres }]}>Viajes de mujeres</a>
+				<span class="separador"></span>
+				<a href={filtro({ mes: null })} class:list={["filtro", { activo: !mes }]}>Todo el año</a>
+				{mesesConSalidas.map((n) => <a href={filtro({ mes: MESES[n - 1] })} class:list={["filtro", { activo: mes === n }]}>{mesTitulo(n)}</a>)}
+			</div>
+		</div>
+	</section>
+
+	<section class="seccion lista">
+		<div class="contenedor">
+			{
+				salidas.length ? (
+					<div class="grilla">
+						{salidas.map((s) => (
+							<TarjetaSalida salida={s} />
+						))}
+					</div>
+				) : (
+					<p class="vacio">
+						No hay salidas con ese filtro. <a href="/salidas-grupales/">Ver todas</a>
+					</p>
+				)
+			}
+		</div>
+	</section>
+
+	<LlamadaFinal titulo="¿No es tu fecha?" acento="Te lo armamos" texto="Si ninguna salida te coincide, diseñamos el viaje a medida para vos, tu familia o tu grupo de amigas." />
+</Sitio>
+
+<style>
+	.cabeza {
+		padding: clamp(48px, 7vw, 96px) 0 0;
+	}
+	.cabeza p {
+		max-width: 60ch;
+		color: var(--tinta-suave);
+		font-size: 1.1rem;
+	}
+	.filtros {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 28px;
+	}
+	.filtro {
+		padding: 0.5em 1em;
+		border-radius: 999px;
+		border: 1px solid var(--linea);
+		background: var(--blanco);
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 0.92rem;
+	}
+	.filtro.activo {
+		background: var(--tinta);
+		border-color: var(--tinta);
+		color: var(--papel);
+	}
+	.separador {
+		width: 1px;
+		background: var(--linea);
+		margin: 0 6px;
+	}
+	.lista {
+		padding-top: 40px;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: 24px;
+	}
+	.vacio {
+		font-size: 1.1rem;
+	}
+</style>

@@ -1,0 +1,191 @@
+---
+import { fechaCorta, precioDecimal } from "../../lib/formato";
+import { duracionDias, ESTADOS_SALIDA, type Salida } from "../../lib/salidas";
+import Icono from "./Icono.astro";
+import Reservado from "./Reservado.astro";
+
+interface Props {
+	salida: Salida;
+	/** Primera tarjeta de una grilla: más grande. */
+	grande?: boolean;
+}
+const { salida: s, grande = false } = Astro.props;
+const foto = s.fotos[0];
+const dias = duracionDias(s);
+const precio = precioDecimal(s.precioDesde, s.moneda);
+const anio = s.fechaInicio.slice(0, 4);
+const claseEstado = { abierta: "chip", ultimos: "chip chip-ambar", agotada: "chip chip-gris" }[s.estado];
+---
+
+<article class:list={["tarjeta", { grande, agotada: s.estado === "agotada" }]}>
+	<a href={`/salidas-grupales/${s.slug}/`} class="enlace">
+		<div class="foto">
+			{
+				foto ? (
+					<img src={foto.url} srcset={foto.srcset} sizes="(max-width: 760px) 100vw, 400px" alt={foto.alt || s.titulo} width={foto.ancho} height={foto.alto} loading="lazy" />
+				) : (
+					<Reservado etiqueta={`Foto de ${s.destino}`} proporcion="4 / 5" />
+				)
+			}
+			<div class="arriba">
+				<span class="fecha">
+					<b>{fechaCorta(s.fechaInicio)}</b>
+					<small>{anio}</small>
+				</span>
+				<span class="chips">
+					{s.soloMujeres && <span class="chip chip-blanco">Viaje de mujeres</span>}
+					{s.etiqueta && <span class="chip chip-coral">{s.etiqueta}</span>}
+				</span>
+			</div>
+		</div>
+		<div class="cuerpo">
+			<p class="destino"><Icono nombre="pin" /> {s.destino}</p>
+			<h3>{s.titulo}</h3>
+			<p class="resumen">{s.resumen}</p>
+			<div class="pie">
+				<span class={claseEstado}>{ESTADOS_SALIDA[s.estado]}</span>
+				<span class="datos">
+					{dias && <span><Icono nombre="reloj" /> {dias} días</span>}
+					{precio ? <span class="precio">desde <b>{precio}</b></span> : <span class="precio">Consultá</span>}
+				</span>
+			</div>
+		</div>
+	</a>
+</article>
+
+<style>
+	.tarjeta {
+		background: var(--blanco);
+		border-radius: var(--radio);
+		overflow: hidden;
+		box-shadow: var(--sombra);
+		transition: transform 0.2s ease;
+		height: 100%;
+	}
+	.tarjeta:hover {
+		transform: translateY(-4px);
+	}
+	.enlace {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		text-decoration: none;
+	}
+	.foto {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		background: var(--menta);
+	}
+	.foto img,
+	.foto :global(.reservado) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 0;
+		aspect-ratio: auto !important;
+		transition: transform 0.5s ease;
+	}
+	.tarjeta:hover .foto img {
+		transform: scale(1.04);
+	}
+	.agotada .foto img {
+		filter: grayscale(0.6);
+	}
+	.arriba {
+		position: absolute;
+		inset: 14px 14px auto 14px;
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 8px;
+	}
+	.fecha {
+		display: grid;
+		justify-items: center;
+		background: var(--tinta);
+		color: var(--papel);
+		border-radius: 12px;
+		padding: 6px 10px 5px;
+		line-height: 1;
+	}
+	.fecha b {
+		font-family: var(--f-titulo);
+		font-size: 1.25rem;
+		text-transform: uppercase;
+	}
+	.fecha small {
+		font-size: 0.7rem;
+		opacity: 0.75;
+		margin-top: 2px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 6px;
+	}
+	.cuerpo {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding: 18px 20px 20px;
+	}
+	.destino {
+		display: flex;
+		align-items: center;
+		gap: 0.35em;
+		margin: 0 0 0.3rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--verde);
+	}
+	.destino :global(svg) {
+		width: 1em;
+		height: 1em;
+	}
+	h3 {
+		font-size: 1.65rem;
+		margin-bottom: 0.3rem;
+	}
+	.resumen {
+		color: var(--tinta-suave);
+		font-size: 0.95rem;
+		margin-bottom: 1rem;
+	}
+	.pie {
+		margin-top: auto;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding-top: 14px;
+		border-top: 1px solid var(--linea);
+	}
+	.datos {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		font-size: 0.9rem;
+		color: var(--tinta-suave);
+	}
+	.datos span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+	}
+	.datos :global(svg) {
+		width: 1em;
+		height: 1em;
+	}
+	.precio b {
+		color: var(--tinta);
+		font-size: 1.05rem;
+	}
+	.grande h3 {
+		font-size: 2rem;
+	}
+</style>

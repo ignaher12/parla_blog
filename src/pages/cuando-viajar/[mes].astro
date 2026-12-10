@@ -1,0 +1,122 @@
+---
+// Página de cada mes: pensada para búsquedas tipo "adónde viajar en abril" y
+// para que los asistentes de IA citen una respuesta directa.
+import Sitio from "../../layouts/Sitio.astro";
+import CabezaPagina from "../../components/sitio/CabezaPagina.astro";
+import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
+import TarjetaSalida from "../../components/sitio/TarjetaSalida.astro";
+import { MESES, mesNombre, mesTitulo } from "../../lib/contenido";
+import { listarSalidas, mesDeSalida } from "../../lib/salidas";
+import { esquemaMigas, esquemaPreguntas } from "../../lib/seo";
+import { getContenido } from "../../lib/sitio";
+
+const n = MESES.indexOf(Astro.params.mes as (typeof MESES)[number]) + 1;
+if (!n) return new Response("Mes no encontrado", { status: 404 });
+
+const m = getContenido().meses[n - 1];
+const salidas = (await listarSalidas()).filter((s) => mesDeSalida(s) === n);
+const nombre = mesNombre(n);
+const anterior = ((n + 10) % 12) + 1;
+const siguiente = (n % 12) + 1;
+const respuesta = `En ${nombre} conviene viajar a ${m.destinos.map((d) => d.nombre).join(" o ")}. ${m.destinos.map((d) => `${d.nombre}: ${d.porque}`).join(" ")}`;
+---
+
+<Sitio
+	titulo={`Adónde viajar en ${nombre}: destinos recomendados`}
+	descripcion={`${m.titulo}. Destinos recomendados para viajar en ${nombre}: ${m.destinos.map((d) => d.nombre).join(", ")}. Salidas grupales y viajes a medida.`}
+	mensajeWhatsApp={`Hola! Quiero viajar en ${nombre}.`}
+	esquemas={[
+		esquemaPreguntas([{ pregunta: `¿Adónde viajar en ${nombre}?`, respuesta }]),
+		esquemaMigas(
+			[
+				{ nombre: "Inicio", url: "/" },
+				{ nombre: "Cuándo viajar", url: "/cuando-viajar/" },
+				{ nombre: mesTitulo(n), url: Astro.url.pathname },
+			],
+			Astro.site!,
+		),
+	]}
+>
+	<CabezaPagina antetitulo={`Viajar en ${nombre}`} titulo={mesTitulo(n)} acento={m.titulo.toLowerCase()} bajada={m.texto} />
+
+	<section class="contenedor">
+		<h2 class="pregunta">¿Adónde viajar en {nombre}?</h2>
+		<div class="destinos">
+			{
+				m.destinos.map((d) => (
+					<article>
+						<h3>{d.nombre}</h3>
+						<p>{d.porque}</p>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="seccion">
+		<div class="contenedor">
+			<h2>Salidas grupales en <span class="acento">{nombre}</span></h2>
+			{
+				salidas.length ? (
+					<div class="grilla">
+						{salidas.map((s) => (
+							<TarjetaSalida salida={s} />
+						))}
+					</div>
+				) : (
+					<p class="vacio">Este mes no tenemos salida grupal programada, pero te armamos el viaje a medida a cualquiera de estos destinos.</p>
+				)
+			}
+			<nav class="otros" aria-label="Otros meses">
+				<a href={`/cuando-viajar/${mesNombre(anterior)}/`}>← {mesTitulo(anterior)}</a>
+				<a href="/cuando-viajar/">Todos los meses</a>
+				<a href={`/cuando-viajar/${mesNombre(siguiente)}/`}>{mesTitulo(siguiente)} →</a>
+			</nav>
+		</div>
+	</section>
+
+	<LlamadaFinal titulo={`¿Viajás en ${nombre}?`} acento="Te lo armamos" mensaje={`Hola! Quiero viajar en ${nombre}.`} />
+</Sitio>
+
+<style>
+	.pregunta {
+		font-size: 1.8rem;
+	}
+	.destinos {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+		gap: 16px;
+	}
+	article {
+		background: var(--menta);
+		border-radius: var(--radio);
+		padding: 24px;
+	}
+	article h3 {
+		font-size: 1.8rem;
+	}
+	article p {
+		margin: 0;
+		color: var(--tinta-suave);
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 24px;
+	}
+	.vacio {
+		color: var(--tinta-suave);
+	}
+	.otros {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 48px;
+		font-weight: 700;
+	}
+	.otros a {
+		text-decoration: none;
+		color: var(--verde-oscuro);
+	}
+</style>

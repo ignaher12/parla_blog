@@ -1,0 +1,83 @@
+---
+import Sitio from "../../layouts/Sitio.astro";
+import CabezaPagina from "../../components/sitio/CabezaPagina.astro";
+import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
+import { mesNombre, mesTitulo } from "../../lib/contenido";
+import { listarSalidas, mesDeSalida } from "../../lib/salidas";
+import { esquemaMigas } from "../../lib/seo";
+import { getContenido } from "../../lib/sitio";
+
+const { meses } = getContenido();
+const salidas = await listarSalidas();
+---
+
+<Sitio
+	titulo="Cuándo viajar: adónde ir en cada mes del año"
+	descripcion="Guía mes a mes para elegir destino: adónde conviene viajar en enero, febrero, marzo y cada mes del año, según clima, temporada y festividades."
+	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Cuándo viajar", url: "/cuando-viajar/" }], Astro.site!)]}
+>
+	<CabezaPagina antetitulo="Guía mes a mes" titulo="¿Cuándo" acento="viajar?" bajada="Cada época del año tiene destinos ideales. Elegí el mes en que podés viajar y te contamos adónde conviene ir." />
+
+	<section class="contenedor meses">
+		{
+			meses.map((m, i) => {
+				const n = i + 1;
+				const cant = salidas.filter((s) => mesDeSalida(s) === n).length;
+				return (
+					<a href={`/cuando-viajar/${mesNombre(n)}/`} class="mes">
+						<span class="nombre">{mesTitulo(n)}</span>
+						<span class="titulo">{m.titulo}</span>
+						<span class="destinos">{m.destinos.map((d) => d.nombre).join(" · ")}</span>
+						{cant > 0 && <span class="chip">{cant === 1 ? "1 salida grupal" : `${cant} salidas grupales`}</span>}
+					</a>
+				);
+			})
+		}
+	</section>
+
+	<div style="height:96px"></div>
+	<LlamadaFinal />
+</Sitio>
+
+<style>
+	.meses {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 16px;
+	}
+	.mes {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 24px;
+		border-radius: var(--radio);
+		background: var(--blanco);
+		border: 1px solid var(--linea);
+		text-decoration: none;
+		transition: border-color 0.15s ease, transform 0.15s ease;
+	}
+	.mes:hover {
+		border-color: var(--verde);
+		transform: translateY(-2px);
+	}
+	.nombre {
+		font-family: var(--f-titulo);
+		font-weight: 800;
+		font-size: 2.2rem;
+		text-transform: uppercase;
+		line-height: 1;
+	}
+	.titulo {
+		font-family: var(--f-acento);
+		font-style: italic;
+		color: var(--verde);
+	}
+	.destinos {
+		color: var(--tinta-suave);
+		font-size: 0.92rem;
+	}
+	.chip {
+		align-self: flex-start;
+		margin-top: 6px;
+	}
+</style>

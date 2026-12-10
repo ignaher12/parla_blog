@@ -1,0 +1,188 @@
+---
+import { NAVEGACION, whatsappPrincipal } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+
+interface Props {
+	sobreHero?: boolean;
+}
+const { sobreHero = false } = Astro.props;
+const actual = Astro.url.pathname;
+---
+
+<header class:list={["cabecera", { "sobre-hero": sobreHero }]} data-cabecera>
+	<div class="contenedor fila">
+		<a href="/" class="marca" aria-label="Parla di Viaggi, inicio">
+			<img src="/imgs/logo.png" alt="" width="44" height="40" />
+			<span class="palabra">Parla<br />di Viaggi</span>
+		</a>
+
+		<nav class="nav" aria-label="Principal" id="nav-principal">
+			<ul>
+				{
+					NAVEGACION.map((n) => (
+						<li>
+							<a href={n.href} aria-current={actual.startsWith(n.href) ? "page" : undefined}>
+								{n.texto}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+			<a class="boton boton-verde boton-nav" href={whatsappPrincipal("Hola! Quiero consultar por un viaje.")} target="_blank" rel="noopener">
+				<Icono nombre="whatsapp" /> Escribinos
+			</a>
+		</nav>
+
+		<button class="abrir" type="button" aria-expanded="false" aria-controls="nav-principal" data-abrir-menu>
+			<Icono nombre="menu" />
+			<span class="sr-only">Menú</span>
+		</button>
+	</div>
+</header>
+
+<style>
+	.cabecera {
+		position: sticky;
+		top: 0;
+		z-index: 1000;
+		background: rgb(251 248 242 / 92%);
+		backdrop-filter: saturate(1.4) blur(12px);
+		border-bottom: 1px solid transparent;
+		transition:
+			background 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+	.cabecera.con-scroll {
+		border-bottom-color: var(--linea);
+	}
+	.sobre-hero {
+		position: fixed;
+		inset: 0 0 auto 0;
+		background: transparent;
+		backdrop-filter: none;
+		color: var(--papel);
+	}
+	.sobre-hero.con-scroll {
+		background: rgb(251 248 242 / 94%);
+		backdrop-filter: saturate(1.4) blur(12px);
+		color: var(--tinta);
+	}
+	.fila {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		height: 76px;
+	}
+	.marca {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		text-decoration: none;
+		flex: none;
+	}
+	.marca img {
+		width: 44px;
+		height: auto;
+		border-radius: 50%;
+		background: #fff;
+	}
+	.palabra {
+		font-family: var(--f-titulo);
+		font-weight: 800;
+		font-size: 1.05rem;
+		line-height: 0.95;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.nav {
+		display: flex;
+		align-items: center;
+		gap: 1.75rem;
+	}
+	.nav ul {
+		display: flex;
+		gap: 1.4rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.nav ul a {
+		font-size: 0.93rem;
+		font-weight: 600;
+		text-decoration: none;
+		padding: 0.3em 0;
+		border-bottom: 2px solid transparent;
+	}
+	.nav ul a:hover,
+	.nav ul a[aria-current="page"] {
+		border-bottom-color: var(--verde);
+	}
+	.boton-nav {
+		padding: 0.7em 1.15em;
+		font-size: 0.9rem;
+	}
+	.abrir {
+		display: none;
+		background: none;
+		border: 0;
+		color: inherit;
+		padding: 8px;
+		cursor: pointer;
+	}
+	.abrir :global(svg) {
+		width: 28px;
+		height: 28px;
+	}
+
+	@media (max-width: 1080px) {
+		.abrir {
+			display: block;
+		}
+		.nav {
+			position: fixed;
+			inset: 76px 0 auto 0;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 1rem;
+			padding: 1.25rem var(--gutter) 1.75rem;
+			background: var(--papel);
+			color: var(--tinta);
+			border-bottom: 1px solid var(--linea);
+			box-shadow: var(--sombra);
+			display: none;
+		}
+		.nav.abierta {
+			display: flex;
+		}
+		.nav ul {
+			flex-direction: column;
+			gap: 0;
+		}
+		.nav ul a {
+			display: block;
+			padding: 0.8em 0;
+			font-size: 1.05rem;
+			border-bottom: 1px solid var(--linea);
+		}
+		.nav ul a[aria-current="page"] {
+			color: var(--verde);
+			border-bottom-color: var(--linea);
+		}
+	}
+</style>
+
+<script>
+	const cab = document.querySelector<HTMLElement>("[data-cabecera]");
+	const boton = document.querySelector<HTMLButtonElement>("[data-abrir-menu]");
+	const nav = document.getElementById("nav-principal");
+	const marcar = () => cab?.classList.toggle("con-scroll", window.scrollY > 24);
+	marcar();
+	window.addEventListener("scroll", marcar, { passive: true });
+	boton?.addEventListener("click", () => {
+		const abierta = nav?.classList.toggle("abierta") ?? false;
+		boton.setAttribute("aria-expanded", String(abierta));
+		cab?.classList.toggle("con-scroll", abierta || window.scrollY > 24);
+	});
+</script>

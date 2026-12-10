@@ -1,0 +1,89 @@
+---
+// Cierre de página: invitación a escribir por WhatsApp a una asesora.
+import { contacto, whatsappUrl } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+
+interface Props {
+	titulo?: string;
+	acento?: string;
+	texto?: string;
+	mensaje?: string;
+}
+const {
+	titulo = "¿Adónde",
+	acento = "querés ir?",
+	texto = "Contanos tu idea y armamos juntas el viaje. Te respondemos por WhatsApp.",
+	mensaje = "Hola! Quiero armar un viaje.",
+} = Astro.props;
+const { asesoras } = contacto();
+---
+
+<section class="llamada">
+	<div class="contenedor caja">
+		<img src="/imgs/logo.png" alt="" class="sello" width="120" height="110" loading="lazy" />
+		<h2>{titulo} <span class="acento">{acento}</span></h2>
+		<p>{texto}</p>
+		<div class="botones">
+			{
+				asesoras.map((a) => (
+					<a class="boton boton-claro" href={whatsappUrl(a.whatsapp, mensaje)} target="_blank" rel="noopener">
+						<Icono nombre="whatsapp" /> Hablar con {a.nombre}
+					</a>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.llamada {
+		padding: 0 0 clamp(64px, 9vw, 120px);
+	}
+	.caja {
+		position: relative;
+		background: var(--verde);
+		color: #fff;
+		border-radius: 28px;
+		padding: clamp(40px, 7vw, 88px) clamp(24px, 6vw, 80px);
+		text-align: center;
+		overflow: hidden;
+		max-width: calc(var(--ancho) - 2 * var(--gutter));
+	}
+	.sello {
+		position: absolute;
+		right: -40px;
+		bottom: -50px;
+		width: 260px;
+		opacity: 0.12;
+		filter: grayscale(1) brightness(3);
+		border-radius: 50%;
+	}
+	h2 {
+		position: relative;
+	}
+	.acento {
+		color: #d9f3e7 !important;
+	}
+	p {
+		position: relative;
+		max-width: 46ch;
+		margin: 0 auto 28px;
+		font-size: 1.1rem;
+		color: #e6f5ee;
+	}
+	.botones {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		justify-content: center;
+	}
+	.boton :global(svg) {
+		color: #25d366;
+	}
+	@media (max-width: 640px) {
+		.caja {
+			width: calc(100% - 2 * var(--gutter));
+		}
+	}
+</style>

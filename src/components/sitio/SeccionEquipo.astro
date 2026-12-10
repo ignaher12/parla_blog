@@ -1,0 +1,67 @@
+---
+import { getMedia, mediaSrcset, mediaUrl } from "../../lib/media";
+import { getContenido } from "../../lib/sitio";
+import Reservado from "./Reservado.astro";
+
+interface Props {
+	/** Solo las dos primeras (las fundadoras), para el inicio. */
+	resumido?: boolean;
+}
+const { resumido = false } = Astro.props;
+const { equipo } = getContenido();
+const personas = (resumido ? equipo.slice(0, 2) : equipo).map((p) => ({ ...p, media: getMedia(p.foto) }));
+---
+
+<div class:list={["equipo", { resumido }]}>
+	{
+		personas.map((p) => (
+			<article>
+				{p.media ? (
+					<img src={mediaUrl(p.media.id, 960)} srcset={mediaSrcset(p.media)} sizes="320px" alt={p.nombre} width={p.media.ancho} height={p.media.alto} loading="lazy" />
+				) : (
+					<Reservado etiqueta={`Foto de ${p.nombre.split(" ")[0]}`} proporcion="4 / 5" />
+				)}
+				<h3>{p.nombre}</h3>
+				<p class="rol">{p.rol}</p>
+				{!resumido && p.texto && <p class="texto">{p.texto}</p>}
+			</article>
+		))
+	}
+</div>
+
+<style>
+	.equipo {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 24px;
+	}
+	.resumido {
+		grid-template-columns: 1fr 1fr;
+	}
+	img {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		border-radius: var(--radio);
+	}
+	h3 {
+		font-size: 1.6rem;
+		margin: 14px 0 0;
+	}
+	.rol {
+		font-family: var(--f-acento);
+		font-style: italic;
+		color: var(--verde);
+		margin: 0;
+	}
+	.texto {
+		margin-top: 8px;
+		color: var(--tinta-suave);
+		font-size: 0.95rem;
+	}
+	@media (max-width: 900px) {
+		.equipo {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>

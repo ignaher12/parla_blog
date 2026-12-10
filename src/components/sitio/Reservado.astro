@@ -1,0 +1,50 @@
+---
+// Lugar reservado para material real (foto, video) que todavía no se cargó.
+// Se ve prolijo en el sitio y deja claro qué falta.
+interface Props {
+	etiqueta: string;
+	tipo?: 'foto' | 'video';
+	proporcion?: string;
+	class?: string;
+}
+const { etiqueta, tipo = 'foto', proporcion = '4 / 5', class: clase } = Astro.props;
+---
+
+<div class:list={['reservado', clase]} style={`aspect-ratio: ${proporcion}`} role="img" aria-label={etiqueta}>
+	<svg class="globo" viewBox="0 0 100 100" aria-hidden="true">
+		<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="5"></circle>
+		<path d="M22 36c6-10 14-13 18-11s-2 9-7 12-8 12-5 15-4 3-6-2-2-9 0-14Zm24 26c6-3 13 0 13 6s-5 14-9 16-5-5-6-10-4-9 2-12Zm8-40c8-3 20 2 24 10s4 22-2 24-8-5-14-6-12-4-12-12 1-14 4-16Z" fill="currentColor" opacity="0.55"></path>
+	</svg>
+	<span>{tipo === 'video' ? '▶ ' : ''}{etiqueta}</span>
+</div>
+
+<style>
+	.reservado {
+		position: relative;
+		width: 100%;
+		display: grid;
+		place-items: center;
+		align-content: center;
+		gap: 0.75rem;
+		padding: 1rem;
+		border-radius: var(--radio);
+		background:
+			radial-gradient(circle at 30% 20%, rgb(255 255 255 / 55%), transparent 55%),
+			repeating-linear-gradient(135deg, var(--verde-claro) 0 14px, var(--menta) 14px 28px);
+		color: var(--verde);
+		text-align: center;
+		overflow: hidden;
+	}
+	.globo {
+		width: min(28%, 90px);
+		opacity: 0.7;
+	}
+	span {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--verde-oscuro);
+		max-width: 26ch;
+	}
+</style>

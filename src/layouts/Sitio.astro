@@ -1,0 +1,89 @@
+---
+// Esqueleto de todas las páginas públicas: <head> con SEO, cabecera, pie y
+// botón de WhatsApp. Cada página puede sumar datos estructurados (JSON-LD).
+import "../styles/global.css";
+import Cabecera from "../components/sitio/Cabecera.astro";
+import Pie from "../components/sitio/Pie.astro";
+import WhatsAppFlotante from "../components/sitio/WhatsAppFlotante.astro";
+import { SITE_TITLE } from "../consts";
+import { esquemaAgencia } from "../lib/seo";
+
+interface Props {
+	/** Título de la pestaña y de Google. Si no incluye la marca, se agrega. */
+	titulo: string;
+	descripcion: string;
+	/** Imagen para compartir (ruta del sitio o URL absoluta). */
+	imagen?: string;
+	/** Datos estructurados extra de la página. */
+	esquemas?: object[];
+	/** Cabecera transparente sobre una portada oscura. */
+	cabeceraSobreHero?: boolean;
+	/** Mensaje precargado del WhatsApp flotante. */
+	mensajeWhatsApp?: string;
+	noindex?: boolean;
+}
+
+const { titulo, descripcion, imagen = "/imgs/bg-img.jpg", esquemas = [], cabeceraSobreHero = false, mensajeWhatsApp, noindex = false } = Astro.props;
+const tituloCompleto = titulo.includes(SITE_TITLE) ? titulo : `${titulo} | ${SITE_TITLE}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagenAbs = new URL(imagen, Astro.site);
+const jsonLd = [esquemaAgencia(Astro.site!), ...esquemas];
+---
+
+<!doctype html>
+<html lang="es-AR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>{tituloCompleto}</title>
+		<meta name="description" content={descripcion} />
+		<link rel="canonical" href={canonica} />
+		{noindex && <meta name="robots" content="noindex" />}
+		<meta name="theme-color" content="#23845f" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="es_AR" />
+		<meta property="og:site_name" content={SITE_TITLE} />
+		<meta property="og:url" content={canonica} />
+		<meta property="og:title" content={tituloCompleto} />
+		<meta property="og:description" content={descripcion} />
+		<meta property="og:image" content={imagenAbs} />
+		<meta name="twitter:card" content="summary_large_image" />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@1,9..144,400..600&display=swap"
+		/>
+
+		{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+	</head>
+	<body>
+		<a class="saltar" href="#contenido">Saltar al contenido</a>
+		<Cabecera sobreHero={cabeceraSobreHero} />
+		<main id="contenido">
+			<slot />
+		</main>
+		<Pie />
+		<WhatsAppFlotante mensaje={mensajeWhatsApp} />
+	</body>
+</html>
+
+<style>
+	.saltar {
+		position: absolute;
+		left: -999px;
+		top: 8px;
+		z-index: 2000;
+		background: var(--tinta);
+		color: var(--papel);
+		padding: 0.6em 1em;
+		border-radius: 8px;
+	}
+	.saltar:focus {
+		left: 8px;
+	}
+</style>

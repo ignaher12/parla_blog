@@ -1,0 +1,33 @@
+---
+// Encabezado de páginas internas: antetítulo, título con acento y bajada.
+interface Props {
+	antetitulo: string;
+	titulo: string;
+	acento?: string;
+	bajada?: string;
+}
+const { antetitulo, titulo, acento, bajada } = Astro.props;
+---
+
+<section class="cabeza">
+	<div class="contenedor">
+		<span class="antetitulo">{antetitulo}</span>
+		<h1>{titulo} {acento && <span class="acento">{acento}</span>}</h1>
+		{bajada && <p>{bajada}</p>}
+		<slot />
+	</div>
+</section>
+
+<style>
+	.cabeza {
+		padding: clamp(48px, 7vw, 96px) 0 clamp(24px, 4vw, 48px);
+	}
+	h1 {
+		max-width: 16ch;
+	}
+	p {
+		max-width: 60ch;
+		color: var(--tinta-suave);
+		font-size: 1.15rem;
+	}
+</style>

@@ -1,6 +1,4 @@
 // Formatos de fechas y precios, iguales en el sitio y en el panel.
-import type { Moneda } from './tipos';
-
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** '2026-02-28' -> '28 de febrero de 2026' (sin problemas de zona horaria). */
@@ -18,9 +16,18 @@ export function rangoFechas(salida: string | null, regreso: string | null) {
 	return `${fechaLarga(salida, !mismoAnio)} al ${fechaLarga(regreso)}`;
 }
 
-export function precioTexto(precio: number | null, moneda: Moneda) {
+/** Precio que viene de Karta como texto decimal ('1150.00'). */
+export function precioDecimal(precio: string | null, moneda: string) {
 	if (!precio) return '';
-	return `${moneda === 'USD' ? 'USD ' : '$'}${precio.toLocaleString('es-AR')}`;
+	const n = Math.round(Number(precio));
+	if (!Number.isFinite(n) || n <= 0) return '';
+	return `${moneda === 'ARS' ? '$' : `${moneda} `}${n.toLocaleString('es-AR')}`;
+}
+
+/** '2027-06-03' -> '3 jun' para tarjetas. */
+export function fechaCorta(iso: string) {
+	const [, m, d] = iso.split('-').map(Number);
+	return `${d} ${MESES[m - 1].slice(0, 3)}`;
 }
 
 /** Fecha y hora del historial (viene de SQLite en UTC: 'AAAA-MM-DD HH:MM:SS'). */

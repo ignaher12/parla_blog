@@ -1,0 +1,131 @@
+---
+// Botón flotante de WhatsApp. Con una asesora abre el chat directo; con varias,
+// despliega la lista para elegir con quién hablar.
+import { contacto, whatsappUrl } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+
+interface Props {
+	mensaje?: string;
+}
+const { mensaje = "Hola! Quiero consultar por un viaje." } = Astro.props;
+const { asesoras } = contacto();
+---
+
+<div class="wa" data-wa>
+	{
+		asesoras.length > 1 && (
+			<div class="lista" id="wa-lista" hidden>
+				<p>¿Con quién querés hablar?</p>
+				{asesoras.map((a) => (
+					<a href={whatsappUrl(a.whatsapp, mensaje)} target="_blank" rel="noopener">
+						<span class="inicial">{a.nombre[0]}</span>
+						{a.nombre}
+					</a>
+				))}
+			</div>
+		)
+	}
+	{
+		asesoras.length > 1 ? (
+			<button class="principal" type="button" aria-expanded="false" aria-controls="wa-lista" data-wa-boton>
+				<Icono nombre="whatsapp" />
+				<span class="sr-only">Escribinos por WhatsApp</span>
+			</button>
+		) : (
+			<a class="principal" href={whatsappUrl(asesoras[0].whatsapp, mensaje)} target="_blank" rel="noopener">
+				<Icono nombre="whatsapp" />
+				<span class="sr-only">Escribinos por WhatsApp</span>
+			</a>
+		)
+	}
+</div>
+
+<style>
+	.wa {
+		position: fixed;
+		right: 20px;
+		bottom: 20px;
+		z-index: 1500;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 12px;
+	}
+	.principal {
+		width: 60px;
+		height: 60px;
+		border-radius: 50%;
+		border: 0;
+		display: grid;
+		place-items: center;
+		background: #25d366;
+		color: #fff;
+		box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+		cursor: pointer;
+		transition: transform 0.15s ease;
+	}
+	.principal:hover {
+		transform: scale(1.06);
+	}
+	.principal :global(svg) {
+		width: 30px;
+		height: 30px;
+	}
+	.lista {
+		background: var(--blanco);
+		border-radius: 16px;
+		box-shadow: var(--sombra);
+		padding: 14px;
+		min-width: 220px;
+		display: grid;
+		gap: 4px;
+	}
+	.lista[hidden] {
+		display: none;
+	}
+	.lista p {
+		margin: 0 0 6px;
+		font-size: 0.82rem;
+		color: var(--gris);
+		font-weight: 600;
+	}
+	.lista a {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px;
+		border-radius: 10px;
+		text-decoration: none;
+		font-weight: 700;
+	}
+	.lista a:hover {
+		background: var(--menta);
+	}
+	.inicial {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--verde);
+		color: #fff;
+		font-size: 0.9rem;
+	}
+</style>
+
+<script>
+	const boton = document.querySelector<HTMLButtonElement>("[data-wa-boton]");
+	const lista = document.getElementById("wa-lista");
+	boton?.addEventListener("click", (e) => {
+		e.stopPropagation();
+		const abrir = lista?.hasAttribute("hidden") ?? false;
+		lista?.toggleAttribute("hidden", !abrir);
+		boton.setAttribute("aria-expanded", String(abrir));
+	});
+	document.addEventListener("click", (e) => {
+		if (lista && !lista.contains(e.target as Node)) {
+			lista.setAttribute("hidden", "");
+			boton?.setAttribute("aria-expanded", "false");
+		}
+	});
+</script>

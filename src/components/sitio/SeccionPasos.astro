@@ -1,0 +1,73 @@
+---
+import { getContenido } from "../../lib/sitio";
+const { a_medida } = getContenido();
+---
+
+<section class="seccion" id="a-medida">
+	<div class="contenedor">
+		<div class="encabezado">
+			<div>
+				<span class="antetitulo">Nuestro fuerte</span>
+				<h2>{a_medida.titulo}</h2>
+			</div>
+			<p>{a_medida.bajada}</p>
+		</div>
+		<ol class="pasos">
+			{
+				a_medida.pasos.map((p, i) => (
+					<li>
+						<span class="numero">{String(i + 1).padStart(2, "0")}</span>
+						<h3>{p.titulo}</h3>
+						<p>{p.texto}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.pasos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 20px;
+		counter-reset: paso;
+	}
+	li {
+		position: relative;
+		padding: 28px 24px 24px;
+		border-radius: var(--radio);
+		background: var(--blanco);
+		border: 1px solid var(--linea);
+	}
+	.numero {
+		display: block;
+		font-family: var(--f-titulo);
+		font-weight: 800;
+		font-size: 3.2rem;
+		line-height: 1;
+		color: var(--verde);
+		margin-bottom: 14px;
+	}
+	h3 {
+		font-size: 1.45rem;
+	}
+	p {
+		margin: 0;
+		color: var(--tinta-suave);
+		font-size: 0.96rem;
+	}
+	@media (max-width: 960px) {
+		.pasos {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@media (max-width: 560px) {
+		.pasos {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
