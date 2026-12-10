@@ -39,7 +39,6 @@ const claseEstado = { abierta: "chip", ultimos: "chip chip-ambar", agotada: "chi
 			</div>
 		</div>
 		<div class="cuerpo">
-			<p class="destino"><Icono nombre="pin" /> {s.destino}</p>
 			<h3>{s.titulo}</h3>
 			<p class="resumen">{s.resumen}</p>
 			<div class="pie">
@@ -130,21 +129,6 @@ const claseEstado = { abierta: "chip", ultimos: "chip chip-ambar", agotada: "chi
 		flex-direction: column;
 		flex: 1;
 		padding: 18px 20px 20px;
-	}
-	.destino {
-		display: flex;
-		align-items: center;
-		gap: 0.35em;
-		margin: 0 0 0.3rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--verde);
-	}
-	.destino :global(svg) {
-		width: 1em;
-		height: 1em;
 	}
 	h3 {
 		font-size: 1.65rem;

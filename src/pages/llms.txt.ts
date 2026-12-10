@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 - [Viajes a medida](${url('/viajes-a-medida/')}): ${c.caminos.medida_texto}
 - [Salidas grupales](${url('/salidas-grupales/')}): ${c.caminos.grupales_texto}
-- [Viajes de mujeres](${url('/viajes-de-mujeres/')}): ${c.mujeres.destacado}. ${c.mujeres.texto}
+- [Viajes de mujeres](${url('/viajes-de-mujeres/')}): ${c.mujeres.texto}
 
 ## Próximas salidas grupales
 

@@ -10,10 +10,7 @@ const { preguntas, titulo = "Preguntas frecuentes" } = Astro.props;
 
 <section class="seccion" id="preguntas">
 	<div class="contenedor grilla">
-		<div>
-			<span class="antetitulo">Dudas</span>
-			<h2>{titulo}</h2>
-		</div>
+		<h2>{titulo}</h2>
 		<div class="lista">
 			{
 				preguntas.map((p, i) => (

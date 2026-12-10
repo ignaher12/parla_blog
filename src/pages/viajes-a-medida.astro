@@ -12,12 +12,6 @@ import { esquemaMigas } from "../lib/seo";
 import { whatsappPrincipal } from "../lib/sitio";
 
 const salidas = await listarSalidas();
-const PARA_QUIEN = [
-	{ titulo: "En pareja", texto: "Luna de miel, aniversario o la escapada que vienen postergando." },
-	{ titulo: "En familia", texto: "Ritmos para chicos y grandes, hoteles cómodos y traslados resueltos." },
-	{ titulo: "Con amigas", texto: "El viaje del grupo, con fechas y presupuesto que les cierren a todas." },
-	{ titulo: "Sola", texto: "Destinos seguros y la tranquilidad de tenernos del otro lado del teléfono." },
-];
 ---
 
 <Sitio
@@ -37,7 +31,7 @@ const PARA_QUIEN = [
 		esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Viajes a medida", url: "/viajes-a-medida/" }], Astro.site!),
 	]}
 >
-	<CabezaPagina antetitulo="Nuestro fuerte" titulo="Tu viaje," acento="a tu manera" bajada="No vendemos paquetes cerrados: escuchamos qué te imaginás y diseñamos el viaje desde cero, con cada detalle pensado para vos.">
+	<CabezaPagina titulo="Viajes" acento="a medida" bajada="Escuchamos qué te imaginás y diseñamos el viaje desde cero: destino, ritmo, hoteles y presupuesto.">
 		<a class="boton boton-verde" href={whatsappPrincipal("Hola! Quiero armar un viaje a medida.")} target="_blank" rel="noopener" style="margin-top:12px">
 			<Icono nombre="whatsapp" /> Contanos tu idea
 		</a>
@@ -47,59 +41,8 @@ const PARA_QUIEN = [
 		<Reservado tipo="video" etiqueta="Video: cómo trabajamos un viaje a medida (lugar reservado)" proporcion="21 / 9" />
 	</section>
 
-	<section class="seccion">
-		<div class="contenedor">
-			<div class="encabezado">
-				<div>
-					<span class="antetitulo">Para quién</span>
-					<h2>Viajes para <span class="acento">cada historia</span></h2>
-				</div>
-			</div>
-			<div class="para-quien">
-				{
-					PARA_QUIEN.map((p) => (
-						<article>
-							<h3>{p.titulo}</h3>
-							<p>{p.texto}</p>
-						</article>
-					))
-				}
-			</div>
-		</div>
-	</section>
-
 	<SeccionPasos />
 	<SeccionMeses salidas={salidas} />
 	<SeccionTestimonios />
 	<LlamadaFinal mensaje="Hola! Quiero armar un viaje a medida." />
 </Sitio>
-
-<style>
-	.para-quien {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 20px;
-	}
-	article {
-		padding: 28px 24px;
-		border-radius: var(--radio);
-		background: var(--menta);
-	}
-	h3 {
-		font-size: 1.7rem;
-	}
-	article p {
-		margin: 0;
-		color: var(--tinta-suave);
-	}
-	@media (max-width: 900px) {
-		.para-quien {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
-	@media (max-width: 520px) {
-		.para-quien {
-			grid-template-columns: 1fr;
-		}
-	}
-</style>

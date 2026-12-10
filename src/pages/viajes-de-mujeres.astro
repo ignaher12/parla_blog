@@ -11,11 +11,6 @@ import { getContenido } from "../lib/sitio";
 
 const c = getContenido();
 const salidas = (await listarSalidas()).filter((s) => s.soloMujeres);
-const PILARES = [
-	{ titulo: "Seguridad", texto: "Destinos, hoteles y traslados elegidos para viajar tranquila." },
-	{ titulo: "Compañía", texto: "Coordinación de la agencia y un grupo con tus mismas ganas." },
-	{ titulo: "Disfrute", texto: "Ritmo amable, buena mesa y tiempo libre para lo que te guste." },
-];
 const PREGUNTAS = [
 	{ pregunta: "¿Puedo ir sin conocer a nadie?", respuesta: "Sí, es lo más común. La mayoría de las viajeras se suman solas o con una amiga, y el grupo se arma en el viaje." },
 	{ pregunta: "¿Qué edades tienen las viajeras?", respuesta: "[completar] Rango de edades habitual de los grupos." },
@@ -25,32 +20,17 @@ const PREGUNTAS = [
 
 <Sitio
 	titulo="Viajes de mujeres · Salidas grupales solo para mujeres"
-	descripcion={`Viajes grupales exclusivos para mujeres desde Mar del Plata: ${c.mujeres.destacado.toLowerCase()}. Calendario de salidas y consultas por WhatsApp.`}
+	descripcion={`Viajes grupales exclusivos para mujeres desde Mar del Plata. Calendario de salidas y consultas por WhatsApp.`}
 	imagen="/imgs/grupo.jpg"
 	mensajeWhatsApp="Hola! Quiero info de los viajes de mujeres."
 	esquemas={[esquemaPreguntas(PREGUNTAS), esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Viajes de mujeres", url: "/viajes-de-mujeres/" }], Astro.site!)]}
 >
-	<CabezaPagina antetitulo={c.mujeres.destacado} titulo="Viajes de" acento="mujeres" bajada={c.mujeres.texto} />
-
-	<section class="contenedor pilares">
-		{
-			PILARES.map((p, i) => (
-				<article>
-					<span>{String(i + 1).padStart(2, "0")}</span>
-					<h2>{p.titulo}</h2>
-					<p>{p.texto}</p>
-				</article>
-			))
-		}
-	</section>
+	<CabezaPagina titulo="Viajes de" acento="mujeres" bajada={c.mujeres.texto} />
 
 	<section class="seccion">
 		<div class="contenedor">
 			<div class="encabezado">
-				<div>
-					<span class="antetitulo">Calendario</span>
-					<h2>Próximos viajes <span class="acento">de mujeres</span></h2>
-				</div>
+				<h2>Próximas salidas</h2>
 			</div>
 			{
 				salidas.length ? (
@@ -72,38 +52,9 @@ const PREGUNTAS = [
 </Sitio>
 
 <style>
-	.pilares {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 20px;
-	}
-	.pilares article {
-		background: var(--tinta);
-		color: var(--papel);
-		border-radius: var(--radio);
-		padding: 28px;
-	}
-	.pilares span {
-		font-family: var(--f-acento);
-		font-style: italic;
-		color: #7fd1ad;
-	}
-	.pilares h2 {
-		font-size: 2.2rem;
-		margin: 6px 0;
-	}
-	.pilares p {
-		margin: 0;
-		color: #c9d1cd;
-	}
 	.grilla {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		gap: 24px;
-	}
-	@media (max-width: 800px) {
-		.pilares {
-			grid-template-columns: 1fr;
-		}
 	}
 </style>

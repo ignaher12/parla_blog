@@ -54,7 +54,6 @@ export interface Contenido {
 		fundacion: string;
 	};
 	hero: {
-		antetitulo: string;
 		titulo: string;
 		titulo_acento: string;
 		bajada: string;
@@ -69,8 +68,8 @@ export interface Contenido {
 		grupales_texto: string;
 	};
 	cifras: { valor: string; texto: string }[];
-	a_medida: { titulo: string; bajada: string; pasos: Paso[] };
-	mujeres: { titulo: string; destacado: string; texto: string; imagen: string | null };
+	a_medida: { titulo: string; pasos: Paso[] };
+	mujeres: { titulo: string; texto: string; imagen: string | null };
 	testimonios: Testimonio[];
 	meses: Mes[];
 	equipo: Persona[];
@@ -94,21 +93,18 @@ export const CONTENIDO_POR_DEFECTO: Contenido = {
 		fundacion: '',
 	},
 	hero: {
-		antetitulo: 'Agencia de viajes · Mar del Plata',
 		titulo: 'Viajes pensados',
 		titulo_acento: 'para vos',
 		bajada:
-			'Armamos tu viaje a medida, de punta a punta, y organizamos salidas grupales con coordinación propia. Vos elegís el destino; nosotras nos ocupamos de cada detalle.',
+			'Agencia de viajes en Mar del Plata. Armamos tu viaje a medida y organizamos salidas grupales con coordinación propia.',
 		video: null,
 		imagen: null,
 	},
 	caminos: {
 		medida_titulo: 'Viajes a medida',
-		medida_texto:
-			'Contanos cómo te imaginás el viaje y lo diseñamos desde cero: destino, ritmo, hoteles y presupuesto. Para viajar en pareja, en familia, con amigas o sola.',
+		medida_texto: 'Lo diseñamos desde cero según tu idea: destino, ritmo, hoteles y presupuesto.',
 		grupales_titulo: 'Salidas grupales',
-		grupales_texto:
-			'Viajes con fecha fija, coordinación de la agencia y un grupo con ganas de lo mismo. Muchas son exclusivas para mujeres.',
+		grupales_texto: 'Viajes con fecha fija y coordinación de la agencia. Muchas son solo para mujeres.',
 	},
 	cifras: [
 		{ valor: '[completar]', texto: 'años organizando viajes' },
@@ -117,19 +113,17 @@ export const CONTENIDO_POR_DEFECTO: Contenido = {
 	],
 	a_medida: {
 		titulo: 'Así armamos tu viaje a medida',
-		bajada: 'Sin paquetes cerrados: cada propuesta se diseña para quien viaja.',
 		pasos: [
 			{ titulo: 'Nos contás tu idea', texto: 'Por WhatsApp o en la agencia: con quién viajás, cuándo, qué te gusta y cuánto querés invertir.' },
 			{ titulo: 'Diseñamos la propuesta', texto: 'Te armamos un itinerario con vuelos, hoteles, traslados y excursiones, con opciones para comparar.' },
-			{ titulo: 'Ajustamos juntas', texto: 'Cambiamos lo que haga falta hasta que el viaje sea exactamente el que querés.' },
-			{ titulo: 'Te acompañamos', texto: 'Antes, durante y después del viaje. Si algo cambia, estamos del otro lado del teléfono.' },
+			{ titulo: 'Ajustamos', texto: 'Cambiamos lo que haga falta hasta que quede como querés.' },
+			{ titulo: 'Te acompañamos', texto: 'Antes, durante y después del viaje.' },
 		],
 	},
 	mujeres: {
 		titulo: 'Viajes de mujeres',
-		destacado: 'Seguridad, compañía y disfrute',
 		texto:
-			'Uno de nuestros sellos son los viajes pensados para mujeres: itinerarios que priorizan la seguridad, la comodidad y el acompañamiento, para viajar sola, con amigas o con un grupo nuevo. Llegás sin conocer a nadie y volvés con amigas.',
+			'Salidas grupales solo para mujeres, con coordinación de la agencia. Para viajar sola, con amigas o con un grupo nuevo.',
 		imagen: '/imgs/grupo.jpg',
 	},
 	testimonios: [
@@ -160,12 +154,12 @@ export const CONTENIDO_POR_DEFECTO: Contenido = {
 	nosotras: {
 		titulo: 'Somos Parla di Viaggi',
 		texto:
-			'Somos una agencia de viajes de Mar del Plata. Creemos que un buen viaje empieza en la primera charla: escuchamos qué te imaginás y lo convertimos en un itinerario cuidado en cada detalle.\n\n[completar] La historia de la agencia: cómo empezó, por qué el nombre, qué la hace distinta.',
+			'Somos una agencia de viajes de Mar del Plata.\n\n[completar] La historia de la agencia: cómo empezó, por qué el nombre, qué la hace distinta.',
 	},
 	preguntas: [
-		{ pregunta: '¿Hacen viajes a medida o solo salidas grupales?', respuesta: 'Las dos cosas. Nuestro fuerte son los viajes a medida: diseñamos cada itinerario desde cero según quién viaja, cuándo y con qué presupuesto. Además organizamos salidas grupales con fecha fija y coordinación de la agencia.' },
-		{ pregunta: '¿Puedo sumarme sola a una salida grupal?', respuesta: 'Sí. Muchas viajeras se suman solas y vuelven con amigas. Te contamos las opciones de habitación (compartida o individual) cuando nos escribís.' },
-		{ pregunta: '¿Cómo reservo un lugar?', respuesta: 'Escribinos por WhatsApp: te pasamos el itinerario completo, las formas de pago y confirmamos tu lugar.' },
-		{ pregunta: '¿Dónde están?', respuesta: 'Somos una agencia de Mar del Plata. Atendemos por WhatsApp a viajeros de todo el país.' },
+		{ pregunta: '¿Hacen viajes a medida o solo salidas grupales?', respuesta: 'Las dos cosas. Diseñamos viajes a medida según quién viaja, cuándo y con qué presupuesto, y organizamos salidas grupales con fecha fija y coordinación de la agencia.' },
+		{ pregunta: '¿Puedo sumarme sola a una salida grupal?', respuesta: 'Sí. Te contamos las opciones de habitación (compartida o individual) cuando nos escribís.' },
+		{ pregunta: '¿Cómo reservo un lugar?', respuesta: 'Por WhatsApp: te pasamos el itinerario completo y las formas de pago, y confirmamos tu lugar.' },
+		{ pregunta: '¿Dónde están?', respuesta: 'En Mar del Plata. Atendemos por WhatsApp a viajeros de todo el país.' },
 	],
 };

@@ -40,7 +40,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		}
 		<div class="hero-velo"></div>
 		<div class="contenedor hero-contenido">
-			<span class="antetitulo claro">{c.hero.antetitulo}</span>
 			<h1>
 				{c.hero.titulo} <span class="acento">{c.hero.titulo_acento}</span>
 			</h1>
@@ -63,7 +62,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 					<Reservado etiqueta="Foto o video de un viaje a medida" proporcion="16 / 10" />
 				</div>
 				<div class="camino-texto">
-					<span class="chip">Nuestro fuerte</span>
 					<h2>{c.caminos.medida_titulo}</h2>
 					<p>{c.caminos.medida_texto}</p>
 					<span class="enlace-flecha">Cómo trabajamos</span>
@@ -74,7 +72,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 					<img src="/imgs/grupo.jpg" alt="Grupo de viajeras de Parla di Viaggi" loading="lazy" />
 				</div>
 				<div class="camino-texto">
-					<span class="chip chip-coral">Con fecha fija</span>
 					<h2>{c.caminos.grupales_titulo}</h2>
 					<p>{c.caminos.grupales_texto}</p>
 					<span class="enlace-flecha">Ver calendario</span>
@@ -99,7 +96,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		<div class="contenedor">
 			<div class="encabezado">
 				<div>
-					<span class="antetitulo">Salidas grupales</span>
 					<h2>Próximas <span class="acento">salidas</span></h2>
 				</div>
 				<a class="boton boton-tinta" href="/salidas-grupales/">Ver todas <Icono nombre="flecha" /></a>
@@ -129,12 +125,9 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		<div class="contenedor mujeres">
 			<div class="mujeres-foto">
 				{c.mujeres.imagen ? <img src={getMedia(c.mujeres.imagen) ? mediaUrl(c.mujeres.imagen, 960) : c.mujeres.imagen} alt="Viaje de mujeres de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto de un viaje de mujeres" />}
-				<span class="sello-mujeres">Llegás sola,<br />volvés con amigas</span>
 			</div>
 			<div>
-				<span class="antetitulo">Nuestro sello</span>
 				<h2>{c.mujeres.titulo}</h2>
-				<p class="destacado">{c.mujeres.destacado}</p>
 				<p class="texto">{c.mujeres.texto}</p>
 				<a class="boton boton-verde" href="/viajes-de-mujeres/">Ver viajes de mujeres <Icono nombre="flecha" /></a>
 			</div>
@@ -147,8 +140,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	<section class="seccion">
 		<div class="contenedor nosotras">
 			<div>
-				<span class="antetitulo">Quiénes somos</span>
-				<h2>Detrás de cada viaje, <span class="acento">personas</span></h2>
+				<h2>Quiénes <span class="acento">somos</span></h2>
 				<p class="texto">{c.nosotras.texto.split("\n\n")[0]}</p>
 				<a class="enlace-flecha" href="/nosotras/">Conocé al equipo</a>
 			</div>
@@ -189,9 +181,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		position: relative;
 		padding-top: 140px;
 		padding-bottom: clamp(56px, 9vh, 110px);
-	}
-	.antetitulo.claro {
-		color: #bfe9d6;
 	}
 	.hero h1 {
 		max-width: 12ch;
@@ -263,7 +252,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		padding: 26px 28px 30px;
 	}
 	.camino h2 {
-		margin: 12px 0 8px;
+		margin: 0 0 8px;
 	}
 	.camino p {
 		color: var(--tinta-suave);
@@ -311,36 +300,11 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		gap: clamp(32px, 6vw, 80px);
 		align-items: center;
 	}
-	.mujeres-foto {
-		position: relative;
-	}
 	.mujeres-foto img {
 		width: 100%;
 		aspect-ratio: 4 / 5;
 		object-fit: cover;
 		border-radius: var(--radio);
-	}
-	.sello-mujeres {
-		position: absolute;
-		right: -18px;
-		bottom: 28px;
-		background: var(--coral);
-		color: #fff;
-		font-family: var(--f-titulo);
-		font-weight: 800;
-		font-size: 1.4rem;
-		line-height: 1.05;
-		text-transform: uppercase;
-		padding: 16px 20px;
-		border-radius: 14px;
-		transform: rotate(-3deg);
-		box-shadow: var(--sombra);
-	}
-	.destacado {
-		font-family: var(--f-acento);
-		font-style: italic;
-		font-size: 1.35rem;
-		color: var(--verde);
 	}
 	.texto {
 		color: var(--tinta-suave);
@@ -363,9 +327,6 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		.grilla-salidas {
 			grid-template-columns: 1fr;
 			max-width: 520px;
-		}
-		.sello-mujeres {
-			right: 12px;
 		}
 	}
 	@media (min-width: 640px) and (max-width: 960px) {

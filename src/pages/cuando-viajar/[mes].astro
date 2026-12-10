@@ -37,10 +37,9 @@ const respuesta = `En ${nombre} conviene viajar a ${m.destinos.map((d) => d.nomb
 		),
 	]}
 >
-	<CabezaPagina antetitulo={`Viajar en ${nombre}`} titulo={mesTitulo(n)} acento={m.titulo.toLowerCase()} bajada={m.texto} />
+	<CabezaPagina titulo="Adónde viajar" acento={`en ${nombre}`} bajada={m.texto} />
 
 	<section class="contenedor">
-		<h2 class="pregunta">¿Adónde viajar en {nombre}?</h2>
 		<div class="destinos">
 			{
 				m.destinos.map((d) => (
@@ -79,9 +78,6 @@ const respuesta = `En ${nombre} conviene viajar a ${m.destinos.map((d) => d.nomb
 </Sitio>
 
 <style>
-	.pregunta {
-		font-size: 1.8rem;
-	}
 	.destinos {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

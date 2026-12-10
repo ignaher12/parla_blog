@@ -16,7 +16,7 @@ const salidas = await listarSalidas();
 	descripcion="Guía mes a mes para elegir destino: adónde conviene viajar en enero, febrero, marzo y cada mes del año, según clima, temporada y festividades."
 	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Cuándo viajar", url: "/cuando-viajar/" }], Astro.site!)]}
 >
-	<CabezaPagina antetitulo="Guía mes a mes" titulo="¿Cuándo" acento="viajar?" bajada="Cada época del año tiene destinos ideales. Elegí el mes en que podés viajar y te contamos adónde conviene ir." />
+	<CabezaPagina titulo="Adónde viajar" acento="en cada mes" />
 
 	<section class="contenedor meses">
 		{

@@ -17,11 +17,7 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 <section class="seccion seccion-menta" id="cuando-viajar">
 	<div class="contenedor">
 		<div class="encabezado">
-			<div>
-				<span class="antetitulo">Inspiración</span>
-				<h2>Adónde ir <span class="acento">según el mes</span></h2>
-			</div>
-			<p>Cada época tiene su destino ideal. Elegí cuándo podés viajar y te contamos adónde conviene ir.</p>
+			<h2>Adónde ir <span class="acento">según el mes</span></h2>
 		</div>
 
 		<div class="pestanas" role="tablist" aria-label="Meses">
@@ -49,7 +45,6 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 				return (
 					<div class="panel" role="tabpanel" id={`mes-${n}`} aria-labelledby={`mes-tab-${n}`} hidden={n !== inicial}>
 						<div class="intro">
-							<p class="mes">{mesTitulo(n)}</p>
 							<h3>{m.titulo}</h3>
 							<p>{m.texto}</p>
 							<a class="enlace-flecha" href={`/cuando-viajar/${mesNombre(n)}/`}>
@@ -123,16 +118,9 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 	.panel[hidden] {
 		display: none;
 	}
-	.mes {
-		font-family: var(--f-acento);
-		font-style: italic;
-		font-size: 1.3rem;
-		color: var(--verde);
-		margin: 0;
-	}
 	.intro h3 {
 		font-size: 2rem;
-		margin: 0.15em 0 0.4em;
+		margin: 0 0 0.4em;
 	}
 	.intro p {
 		color: var(--tinta-suave);

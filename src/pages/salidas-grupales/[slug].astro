@@ -1,7 +1,6 @@
 ---
 import Sitio from "../../layouts/Sitio.astro";
 import Icono from "../../components/sitio/Icono.astro";
-import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
 import Reservado from "../../components/sitio/Reservado.astro";
 import SeccionPreguntas from "../../components/sitio/SeccionPreguntas.astro";
 import { precioDecimal, rangoFechas } from "../../lib/formato";
@@ -137,7 +136,6 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 						) : (
 							<p class="precio">
 								<b class="consultar">Consultá el precio</b>
-								<small>Te pasamos la tarifa y las formas de pago por WhatsApp.</small>
 							</p>
 						)
 					}
@@ -163,7 +161,6 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 							</table>
 						)
 					}
-					<p class="estado"><span class={claseEstado}>{ESTADOS_SALIDA[s.estado]}</span></p>
 					{
 						s.estado === "agotada" ? (
 							<a class="boton boton-tinta ancho" href={whatsappUrl(asesoras[0].whatsapp, `Hola! Vi que "${s.titulo}" está agotada. ¿Puedo quedar en lista de espera?`)} target="_blank" rel="noopener">
@@ -177,14 +174,13 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 							))
 						)
 					}
-					<p class="nota">Respondemos por WhatsApp con el itinerario completo y las formas de pago.</p>
+					<p class="nota">Te pasamos el itinerario completo y las formas de pago.</p>
 				</div>
 			</aside>
 		</div>
 	</section>
 
 	<SeccionPreguntas preguntas={preguntas} />
-	<LlamadaFinal titulo="¿Te sumás" acento="al grupo?" texto="Escribinos y te reservamos el lugar. Si preferís otra fecha, te armamos el viaje a medida." mensaje={mensaje} />
 </Sitio>
 
 <style>
@@ -387,9 +383,6 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 	.tarifas td {
 		padding: 8px 0;
 		border-top: 1px solid var(--linea);
-	}
-	.estado {
-		margin: 0;
 	}
 	.ancho {
 		width: 100%;
