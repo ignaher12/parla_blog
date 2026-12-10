@@ -31,6 +31,17 @@ export function mediaSrcset(m: Pick<Media, 'id' | 'ancho'>) {
 
 export async function guardarImagen(buf: Buffer, alt = ''): Promise<Media> {
 	const id = crypto.randomBytes(8).toString('hex');
+	const { ancho, alto } = await escribirVariantes(id, buf);
+	getDb().prepare('INSERT INTO media (id, ancho, alto, alt) VALUES (?, ?, ?, ?)').run(id, ancho, alto, alt.slice(0, 200));
+	return { id, ancho, alto, alt };
+}
+
+/**
+ * Escribe las variantes WebP de una imagen con el id dado (16 hex). No la
+ * registra en la biblioteca de medios: la usan también las fotos que vienen
+ * de Karta, que no se administran desde el panel.
+ */
+export async function escribirVariantes(id: string, buf: Buffer): Promise<{ ancho: number; alto: number }> {
 	const base = sharp(buf, { failOn: 'error', limitInputPixels: 60_000_000 }).rotate();
 	let ancho = 0;
 	let alto = 0;
@@ -50,8 +61,16 @@ export async function guardarImagen(buf: Buffer, alt = ''): Promise<Media> {
 		await borrarArchivos(id);
 		throw e;
 	}
-	getDb().prepare('INSERT INTO media (id, ancho, alto, alt) VALUES (?, ?, ?, ?)').run(id, ancho, alto, alt.slice(0, 200));
-	return { id, ancho, alto, alt };
+	return { ancho, alto };
+}
+
+export async function existenVariantes(id: string): Promise<boolean> {
+	try {
+		await fs.access(path.join(MEDIA_DIR, `${id}-${ANCHOS[ANCHOS.length - 1]}.webp`));
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 export function getMedia(id: string | null | undefined): Media | undefined {

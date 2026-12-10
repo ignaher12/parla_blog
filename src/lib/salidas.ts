@@ -7,7 +7,9 @@
 //   KARTA_SITIO_CLAVE   la clave del sitio que se genera en Karta → Configuración → Sitio web
 // Sin esas dos variables, en desarrollo se muestran salidas de ejemplo y en el
 // servidor no se muestra ninguna.
+import crypto from 'node:crypto';
 import { leerCacheKarta, guardarCacheKarta } from './cache-karta';
+import { escribirVariantes, existenVariantes, mediaSrcset, mediaUrl } from './media';
 
 export const ESTADOS_SALIDA = {
 	abierta: 'Inscripción abierta',
@@ -81,19 +83,24 @@ export function duracionDias(s: Salida) {
 	return Math.round(ms / 86_400_000) + 1;
 }
 
+/** Lo que manda Karta: las fotos vienen por id y se bajan con la misma clave. */
+type SalidaKarta = Omit<Salida, 'fotos'> & { fotos: { id: number; ancho: number; alto: number; alt: string }[] };
+
 async function cargar(): Promise<Salida[]> {
-	const url = process.env.KARTA_API_URL;
+	const url = process.env.KARTA_API_URL?.replace(/\/$/, '');
 	const clave = process.env.KARTA_SITIO_CLAVE;
 	if (!url || !clave) return import.meta.env.DEV ? SALIDAS_EJEMPLO : [];
 
 	if (memoria && memoria.vence > Date.now()) return memoria.datos;
 	try {
-		const res = await fetch(`${url.replace(/\/$/, '')}/publico/sitio/salidas`, {
+		const res = await fetch(`${url}/publico/sitio/salidas`, {
 			headers: { 'X-Karta-Sitio-Clave': clave, Accept: 'application/json' },
 			signal: AbortSignal.timeout(5000),
 		});
 		if (!res.ok) throw new Error(`Karta respondió ${res.status}`);
-		const datos = ((await res.json()) as { salidas: Salida[] }).salidas;
+		const crudas = ((await res.json()) as { salidas: SalidaKarta[] }).salidas;
+		const datos: Salida[] = [];
+		for (const s of crudas) datos.push({ ...s, fotos: await fotosLocales(url, clave, s.fotos) });
 		memoria = { datos, vence: Date.now() + TTL_MS };
 		guardarCacheKarta('salidas', datos);
 		return datos;
@@ -104,6 +111,34 @@ async function cargar(): Promise<Salida[]> {
 		memoria = { datos: copia, vence: Date.now() + 60_000 };
 		return copia;
 	}
+}
+
+/**
+ * Las fotos se bajan una vez y se sirven desde el sitio en WebP, como las del
+ * panel. El nombre local sale de la foto de Karta (que nunca cambia de
+ * contenido: reemplazarla crea otra), así que no se vuelve a bajar.
+ * Si una falla, se omite y se reintenta en la próxima lectura.
+ */
+async function fotosLocales(url: string, clave: string, fotos: SalidaKarta['fotos']): Promise<FotoSalida[]> {
+	const salida: FotoSalida[] = [];
+	for (const f of fotos) {
+		const id = crypto.createHash('sha256').update(`${url}#${f.id}`).digest('hex').slice(0, 16);
+		try {
+			let { ancho, alto } = f;
+			if (!(await existenVariantes(id))) {
+				const res = await fetch(`${url}/publico/sitio/imagenes/${f.id}`, {
+					headers: { 'X-Karta-Sitio-Clave': clave },
+					signal: AbortSignal.timeout(15000),
+				});
+				if (!res.ok) throw new Error(`imagen ${f.id}: ${res.status}`);
+				({ ancho, alto } = await escribirVariantes(id, Buffer.from(await res.arrayBuffer())));
+			}
+			salida.push({ url: mediaUrl(id, 960), srcset: mediaSrcset({ id, ancho }), ancho, alto, alt: f.alt });
+		} catch (e) {
+			console.error('[salidas] foto no disponible:', (e as Error).message);
+		}
+	}
+	return salida;
 }
 
 // --- Ejemplos para desarrollo (lugares reservados) -------------------------------
