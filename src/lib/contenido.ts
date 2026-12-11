@@ -84,6 +84,8 @@ export interface Contenido {
 		medida_texto: string;
 		grupales_titulo: string;
 		grupales_texto: string;
+		/** Foto de la tarjeta "Viajes a medida". */
+		medida_imagen: string | null;
 	};
 	cifras: { valor: string; texto: string }[];
 	a_medida: { titulo: string; pasos: Paso[] };
@@ -132,6 +134,7 @@ export const CONTENIDO_POR_DEFECTO: Contenido = {
 		medida_texto: 'Lo diseñamos desde cero según tu idea: destino, ritmo, hoteles y presupuesto.',
 		grupales_titulo: 'Salidas grupales',
 		grupales_texto: 'Viajes de mujeres con fecha fija y coordinación de la agencia, para viajar sola o con amigas.',
+		medida_imagen: null,
 	},
 	cifras: [
 		{ valor: '[completar]', texto: 'años organizando viajes' },

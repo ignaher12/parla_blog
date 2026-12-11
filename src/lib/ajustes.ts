@@ -145,6 +145,7 @@ const VALIDADORES: { [K in ClaveAjuste]: (d: unknown) => Ajustes[K] } = {
 			medida_texto: texto(o.medida_texto, 300),
 			grupales_titulo: textoO(o.grupales_titulo, 60, D.caminos.grupales_titulo),
 			grupales_texto: texto(o.grupales_texto, 300),
+			medida_imagen: imagen(o.medida_imagen),
 		};
 	},
 	cifras(d) {

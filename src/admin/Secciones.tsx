@@ -61,6 +61,9 @@ export function EditorInicio() {
 					<Campo etiqueta="Salidas grupales: texto" ancho="medio">
 						<textarea rows={3} value={caminos.grupales_texto} maxLength={300} onInput={(e) => cambiar('caminos', { ...caminos, grupales_texto: e.currentTarget.value })} />
 					</Campo>
+					<Campo etiqueta="Viajes a medida: foto" ancho="medio">
+						<SelectorImagen valor={caminos.medida_imagen} alCambiar={(x) => cambiar('caminos', { ...caminos, medida_imagen: x })} alt="Viaje a medida de Parla di Viaggi" />
+					</Campo>
 				</div>
 			</Tarjeta>
 

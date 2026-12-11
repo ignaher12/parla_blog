@@ -59,7 +59,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		<div class="contenedor caminos">
 			<a class="camino medida" href="/viajes-a-medida/">
 				<div class="camino-foto">
-					<Reservado etiqueta="Foto o video de un viaje a medida" proporcion="16 / 10" />
+					{c.caminos.medida_imagen ? <img src={getMedia(c.caminos.medida_imagen) ? mediaUrl(c.caminos.medida_imagen, 960) : c.caminos.medida_imagen} alt="Viaje a medida de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto o video de un viaje a medida" proporcion="16 / 10" />}
 				</div>
 				<div class="camino-texto">
 					<h2>{c.caminos.medida_titulo}</h2>
