@@ -1,7 +1,7 @@
 // Pantallas del panel para el contenido del sitio: Inicio, Opiniones, Cuándo
 // viajar, Nosotras y Preguntas. Cada una edita una o más secciones (ajustes).
 import { useRef, useState } from 'preact/hooks';
-import { MESES, mesTitulo, type Mes } from '../lib/contenido';
+import { MESES, REGIONES, TIPOS_DESTINO, mesTitulo, type Mes, type Region, type TipoDestino } from '../lib/contenido';
 import { ErrorApi } from './api';
 import { avisar, avisarError } from './avisos';
 import { BarraGuardar, Cargando, useAjustes } from './Ajustes';
@@ -113,7 +113,7 @@ export function EditorInicio() {
 				</ListaBloques>
 			</Tarjeta>
 
-			<Tarjeta titulo="Viajes de mujeres">
+			<Tarjeta titulo="Salidas grupales de mujeres" descripcion="El bloque que presenta las salidas grupales en el inicio.">
 				<div class="campos">
 					<Campo etiqueta="Título">
 						<input value={mujeres.titulo} maxLength={80} onInput={(e) => cambiar('mujeres', { ...mujeres, titulo: e.currentTarget.value })} />
@@ -260,7 +260,7 @@ export function EditorMeses() {
 				<ListaBloques
 					valor={m.destinos}
 					alCambiar={(destinos) => set({ destinos })}
-					nuevo={() => ({ nombre: '', porque: '' })}
+					nuevo={() => ({ nombre: '', porque: '', tipo: 'naturaleza' as TipoDestino, region: 'Argentina' as Region, foto: null })}
 					agregar="Agregar destino"
 					max={6}
 					titulo={(d) => d.nombre || 'Destino nuevo'}
@@ -272,6 +272,23 @@ export function EditorMeses() {
 							</Campo>
 							<Campo etiqueta="Por qué ese mes" ancho="medio">
 								<input value={d.porque} maxLength={200} onInput={(e) => setD({ porque: e.currentTarget.value })} />
+							</Campo>
+							<Campo etiqueta="Tipo de viaje" ancho="tercio" ayuda="Se usa para el filtro de la página Cuándo viajar.">
+								<select value={d.tipo} onChange={(e) => setD({ tipo: e.currentTarget.value as TipoDestino })}>
+									{Object.entries(TIPOS_DESTINO).map(([k, v]) => (
+										<option value={k}>{v}</option>
+									))}
+								</select>
+							</Campo>
+							<Campo etiqueta="Región" ancho="tercio">
+								<select value={d.region} onChange={(e) => setD({ region: e.currentTarget.value as Region })}>
+									{REGIONES.map((r) => (
+										<option value={r}>{r}</option>
+									))}
+								</select>
+							</Campo>
+							<Campo etiqueta="Foto (opcional)" ayuda="Sin foto se muestra una placa con el ícono del tipo de viaje.">
+								<SelectorImagen valor={d.foto} alCambiar={(x) => setD({ foto: x })} alt={d.nombre} />
 							</Campo>
 						</>
 					)}

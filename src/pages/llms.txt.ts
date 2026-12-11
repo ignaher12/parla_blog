@@ -14,13 +14,12 @@ export const GET: APIRoute = async ({ site }) => {
 
 	const texto = `# ${c.negocio.nombre}
 
-> Agencia de viajes de ${c.negocio.ciudad} (${c.negocio.provincia}, Argentina). Su especialidad son los viajes a medida: itinerarios personalizados con vuelos, hoteles, traslados y excursiones. También organiza salidas grupales con fecha fija y coordinación propia, muchas exclusivas para mujeres. La atención y las reservas son por WhatsApp.
+> Agencia de viajes de ${c.negocio.ciudad} (${c.negocio.provincia}, Argentina). Su especialidad son los viajes a medida: itinerarios personalizados con vuelos, hoteles, traslados y excursiones. También organiza salidas grupales de mujeres con fecha fija y coordinación propia. La atención y las reservas son por WhatsApp.
 
 ## Servicios
 
 - [Viajes a medida](${url('/viajes-a-medida/')}): ${c.caminos.medida_texto}
 - [Salidas grupales](${url('/salidas-grupales/')}): ${c.caminos.grupales_texto}
-- [Viajes de mujeres](${url('/viajes-de-mujeres/')}): ${c.mujeres.texto}
 
 ## Próximas salidas grupales
 
@@ -29,7 +28,7 @@ ${
 		? salidas
 				.map((s) => {
 					const precio = precioDecimal(s.precioDesde, s.moneda);
-					return `- [${s.titulo}](${url(`/salidas-grupales/${s.slug}/`)}): ${s.destino}, ${rangoFechas(s.fechaInicio, s.fechaFin)}. ${s.resumen}${s.soloMujeres ? ' Exclusiva para mujeres.' : ''} ${ESTADOS_SALIDA[s.estado]}.${precio ? ` Desde ${precio} por persona.` : ''}`;
+					return `- [${s.titulo}](${url(`/salidas-grupales/${s.slug}/`)}): ${s.destino}, ${rangoFechas(s.fechaInicio, s.fechaFin)}. ${s.resumen}${s.soloMujeres ? '' : ' Grupo mixto.'} ${ESTADOS_SALIDA[s.estado]}.${precio ? ` Desde ${precio} por persona.` : ''}`;
 				})
 				.join('\n')
 		: '- El calendario se publica en ' + url('/salidas-grupales/')

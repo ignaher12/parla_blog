@@ -7,39 +7,28 @@ import { listarSalidas, mesDeSalida } from "../../lib/salidas";
 import { esquemaMigas } from "../../lib/seo";
 
 const todas = await listarSalidas();
-const soloMujeres = Astro.url.searchParams.get("tipo") === "mujeres";
 const mesParam = Astro.url.searchParams.get("mes");
 const mes = mesParam ? MESES.indexOf(mesParam as (typeof MESES)[number]) + 1 : 0;
-const salidas = todas.filter((s) => (!soloMujeres || s.soloMujeres) && (!mes || mesDeSalida(s) === mes));
+const salidas = todas.filter((s) => !mes || mesDeSalida(s) === mes);
 const mesesConSalidas = [...new Set(todas.map(mesDeSalida))].sort((a, b) => a - b);
 
-const filtro = (p: Record<string, string | null>) => {
-	const q = new URLSearchParams();
-	const t = "tipo" in p ? p.tipo : soloMujeres ? "mujeres" : null;
-	const m = "mes" in p ? p.mes : mesParam;
-	if (t) q.set("tipo", t);
-	if (m) q.set("mes", m);
-	return `/salidas-grupales/${q.size ? `?${q}` : ""}`;
-};
+const filtro = (m: string | null) => `/salidas-grupales/${m ? `?mes=${m}` : ""}`;
 ---
 
 <Sitio
-	titulo="Salidas grupales 2027"
-	descripcion="Calendario de salidas grupales de Parla di Viaggi: viajes con fecha fija y coordinación de la agencia, desde Mar del Plata. Muchas son exclusivas para mujeres."
+	titulo="Salidas grupales de mujeres"
+	descripcion="Viajes grupales para mujeres desde Mar del Plata: fechas fijas, coordinación de la agencia y grupos chicos. Para viajar sola o con amigas."
 	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Salidas grupales", url: "/salidas-grupales/" }], Astro.site!)]}
-	noindex={!!mesParam || soloMujeres}
+	noindex={!!mesParam}
 >
 	<section class="cabeza">
 		<div class="contenedor">
-			<h1>Salidas <span class="acento">grupales</span></h1>
-			<p>Viajes con fecha fija y coordinación de la agencia.</p>
+			<h1>Salidas grupales <span class="acento">de mujeres</span></h1>
+			<p>Viajes con fecha fija y coordinación de la agencia, para viajar sola o con amigas.</p>
 
 			<div class="filtros" aria-label="Filtros">
-				<a href={filtro({ tipo: null })} class:list={["filtro", { activo: !soloMujeres }]}>Todas</a>
-				<a href={filtro({ tipo: "mujeres" })} class:list={["filtro", { activo: soloMujeres }]}>Viajes de mujeres</a>
-				<span class="separador"></span>
-				<a href={filtro({ mes: null })} class:list={["filtro", { activo: !mes }]}>Todo el año</a>
-				{mesesConSalidas.map((n) => <a href={filtro({ mes: MESES[n - 1] })} class:list={["filtro", { activo: mes === n }]}>{mesTitulo(n)}</a>)}
+				<a href={filtro(null)} class:list={["filtro", { activo: !mes }]}>Todo el año</a>
+				{mesesConSalidas.map((n) => <a href={filtro(MESES[n - 1])} class:list={["filtro", { activo: mes === n }]}>{mesTitulo(n)}</a>)}
 			</div>
 		</div>
 	</section>

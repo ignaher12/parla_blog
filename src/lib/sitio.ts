@@ -13,7 +13,6 @@ export function getContenido(): Contenido {
 export const NAVEGACION = [
 	{ href: '/viajes-a-medida/', texto: 'Viajes a medida' },
 	{ href: '/salidas-grupales/', texto: 'Salidas grupales' },
-	{ href: '/viajes-de-mujeres/', texto: 'Viajes de mujeres' },
 	{ href: '/cuando-viajar/', texto: 'Cuándo viajar' },
 	{ href: '/opiniones/', texto: 'Opiniones' },
 	{ href: '/nosotras/', texto: 'Nosotras' },

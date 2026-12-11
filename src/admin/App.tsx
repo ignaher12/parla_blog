@@ -39,7 +39,7 @@ export default function App() {
 		<div class="panel">
 			<nav class="menu">
 				<a href="#/" class="marca">
-					<img src="/imgs/logo.png" alt="" />
+					<img src="/imgs/logo-claro.png" alt="" />
 					<span>Panel Parla di Viaggi</span>
 				</a>
 				<ul>

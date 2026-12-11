@@ -1,7 +1,7 @@
 // Datos estructurados (schema.org, JSON-LD) para Google y para los asistentes
 // de IA que leen la web: quiénes somos, qué viajes hay y preguntas frecuentes.
 import { getContenido, contacto } from './sitio';
-import type { Pregunta } from './contenido';
+import { TIPOS_DESTINO, type DestinoMes, type Pregunta } from './contenido';
 import type { Salida } from './salidas';
 
 const DISPONIBILIDAD = {
@@ -22,7 +22,7 @@ export function esquemaAgencia(site: URL) {
 		url: site.href,
 		logo: new URL('/imgs/logo.png', site).href,
 		image: new URL('/imgs/bg-img.jpg', site).href,
-		description: 'Agencia de viajes de Mar del Plata: viajes a medida, salidas grupales y viajes de mujeres.',
+		description: 'Agencia de viajes de Mar del Plata: viajes a medida y salidas grupales de mujeres.',
 		telephone: telefono,
 		email: negocio.email || undefined,
 		foundingDate: negocio.fundacion || undefined,
@@ -35,7 +35,7 @@ export function esquemaAgencia(site: URL) {
 		},
 		areaServed: { '@type': 'Country', name: 'Argentina' },
 		sameAs: [instagram],
-		knowsAbout: ['Viajes a medida', 'Salidas grupales', 'Viajes para mujeres', 'Turismo internacional', 'Turismo nacional'],
+		knowsAbout: ['Viajes a medida', 'Salidas grupales de mujeres', 'Viajes para mujeres', 'Turismo internacional', 'Turismo nacional'],
 	};
 }
 
@@ -94,5 +94,19 @@ export function esquemaMigas(migas: { nombre: string; url: string }[], site: URL
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',
 		itemListElement: migas.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.nombre, item: new URL(m.url, site).href })),
+	};
+}
+
+/** Destinos recomendados de un mes, como lista ordenada (Google y asistentes de IA). */
+export function esquemaDestinosDelMes(mes: string, destinos: DestinoMes[]) {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'ItemList',
+		name: `Adónde viajar en ${mes}`,
+		itemListElement: destinos.map((d, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			item: { '@type': 'TouristDestination', name: d.nombre, description: d.porque, touristType: TIPOS_DESTINO[d.tipo] },
+		})),
 	};
 }

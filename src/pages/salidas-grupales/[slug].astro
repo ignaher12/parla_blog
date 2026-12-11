@@ -27,7 +27,7 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 
 <Sitio
 	titulo={`${s.titulo} · Salida grupal ${s.fechaInicio.slice(0, 4)}`}
-	descripcion={`${s.resumen} Salida grupal ${fechas}${s.soloMujeres ? ", exclusiva para mujeres" : ""}. Consultá por WhatsApp.`}
+	descripcion={`${s.resumen} Salida grupal ${fechas}${s.soloMujeres ? " para mujeres" : ""}. Consultá por WhatsApp.`}
 	imagen={portada?.url}
 	mensajeWhatsApp={mensaje}
 	esquemas={[
@@ -50,7 +50,7 @@ const hayMenores = s.tarifas.some((t) => t.menor || t.infante);
 			</nav>
 			<div class="chips">
 				<span class={claseEstado}>{ESTADOS_SALIDA[s.estado]}</span>
-				{s.soloMujeres && <span class="chip chip-coral">Viaje de mujeres</span>}
+				{!s.soloMujeres && <span class="chip chip-coral">Grupo mixto</span>}
 				{s.etiqueta && <span class="chip chip-ambar">{s.etiqueta}</span>}
 			</div>
 			<h1>{s.titulo}</h1>

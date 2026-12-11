@@ -2,7 +2,7 @@
 // sitio. Cada sección se guarda como una fila de `ajustes` (JSON) y queda en el
 // historial al cambiar. Mientras una sección no se guarde, se usa el valor
 // inicial de contenido.ts.
-import { CONTENIDO_POR_DEFECTO, type Contenido, type Mes } from './contenido';
+import { CONTENIDO_POR_DEFECTO, REGIONES, TIPOS_DESTINO, type Contenido, type DestinoMes, type Mes, type Region, type TipoDestino } from './contenido';
 import { getDb, registrarHistorial } from './db';
 import type { Ajustes, Contacto } from './tipos';
 
@@ -190,7 +190,18 @@ const VALIDADORES: { [K in ClaveAjuste]: (d: unknown) => Ajustes[K] } = {
 				titulo: textoO(o.titulo, 80, def.titulo),
 				texto: texto(o.texto, 300),
 				destinos: lista(o.destinos, 6)
-					.map((x) => ({ nombre: texto(x.nombre, 80), porque: texto(x.porque, 200) }))
+					.map((x): DestinoMes => {
+						const nombre = texto(x.nombre, 80);
+						// Lo guardado antes de que existieran tipo y región toma el del valor inicial.
+						const previo = def.destinos.find((p) => p.nombre === nombre);
+						return {
+							nombre,
+							porque: texto(x.porque, 200),
+							tipo: typeof x.tipo === 'string' && x.tipo in TIPOS_DESTINO ? (x.tipo as TipoDestino) : (previo?.tipo ?? 'naturaleza'),
+							region: REGIONES.includes(x.region as Region) ? (x.region as Region) : (previo?.region ?? 'Argentina'),
+							foto: imagen(x.foto),
+						};
+					})
 					.filter((x) => x.nombre),
 			};
 		});

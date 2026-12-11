@@ -24,5 +24,7 @@ export default defineConfig({
 		'/past-travels/[...slug]': '/opiniones/',
 		'/about': '/nosotras/',
 		'/rss.xml': '/salidas-grupales/',
+		// Todas las salidas grupales son de mujeres: la página aparte sobraba.
+		'/viajes-de-mujeres': '/salidas-grupales/',
 	},
 });

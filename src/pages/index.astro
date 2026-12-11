@@ -23,7 +23,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 
 <Sitio
 	titulo="Parla di Viaggi · Agencia de viajes en Mar del Plata"
-	descripcion="Agencia de viajes de Mar del Plata. Viajes a medida, salidas grupales con coordinación propia y viajes de mujeres. Escribinos por WhatsApp."
+	descripcion="Agencia de viajes de Mar del Plata. Viajes a medida y salidas grupales de mujeres con coordinación propia. Escribinos por WhatsApp."
 	cabeceraSobreHero
 	esquemas={[esquemaPreguntas(c.preguntas)]}
 >
@@ -124,12 +124,12 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	<section class="seccion">
 		<div class="contenedor mujeres">
 			<div class="mujeres-foto">
-				{c.mujeres.imagen ? <img src={getMedia(c.mujeres.imagen) ? mediaUrl(c.mujeres.imagen, 960) : c.mujeres.imagen} alt="Viaje de mujeres de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto de un viaje de mujeres" />}
+				{c.mujeres.imagen ? <img src={getMedia(c.mujeres.imagen) ? mediaUrl(c.mujeres.imagen, 960) : c.mujeres.imagen} alt="Grupo de viajeras de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto de un viaje de mujeres" />}
 			</div>
 			<div>
 				<h2>{c.mujeres.titulo}</h2>
 				<p class="texto">{c.mujeres.texto}</p>
-				<a class="boton boton-verde" href="/viajes-de-mujeres/">Ver viajes de mujeres <Icono nombre="flecha" /></a>
+				<a class="boton boton-verde" href="/salidas-grupales/">Ver próximas salidas <Icono nombre="flecha" /></a>
 			</div>
 		</div>
 	</section>
@@ -173,9 +173,19 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	.hero-velo {
 		position: absolute;
 		inset: 0;
+		/* Arriba para el menú; abajo y a la izquierda, donde va el texto. Tiene
+		   que aguantar videos con cielo claro y fachadas blancas. */
 		background:
-			linear-gradient(180deg, rgb(10 14 12 / 55%) 0%, rgb(10 14 12 / 0%) 28%),
-			linear-gradient(0deg, rgb(10 14 12 / 82%) 0%, rgb(10 14 12 / 25%) 55%, rgb(10 14 12 / 0%) 100%);
+			linear-gradient(180deg, rgb(10 14 12 / 55%) 0%, rgb(10 14 12 / 0%) 24%),
+			linear-gradient(90deg, rgb(10 14 12 / 55%) 0%, rgb(10 14 12 / 25%) 45%, rgb(10 14 12 / 0%) 70%),
+			linear-gradient(0deg, rgb(10 14 12 / 85%) 0%, rgb(10 14 12 / 40%) 50%, rgb(10 14 12 / 0%) 85%);
+	}
+	@media (max-width: 720px) {
+		.hero-velo {
+			background:
+				linear-gradient(180deg, rgb(10 14 12 / 55%) 0%, rgb(10 14 12 / 0%) 22%),
+				linear-gradient(0deg, rgb(10 14 12 / 90%) 0%, rgb(10 14 12 / 70%) 45%, rgb(10 14 12 / 15%) 75%, rgb(10 14 12 / 0%) 100%);
+		}
 	}
 	.hero-contenido {
 		position: relative;
@@ -185,6 +195,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	.hero h1 {
 		max-width: 12ch;
 		margin-bottom: 0.3em;
+		text-shadow: 0 2px 24px rgb(0 0 0 / 30%);
 	}
 	.hero h1 .acento {
 		color: #bfe9d6;
@@ -193,7 +204,8 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	.bajada {
 		max-width: 52ch;
 		font-size: clamp(1.02rem, 1.4vw, 1.2rem);
-		color: #e9eeeb;
+		color: #f1f4f2;
+		text-shadow: 0 1px 12px rgb(0 0 0 / 45%);
 	}
 	.hero-botones {
 		display: flex;

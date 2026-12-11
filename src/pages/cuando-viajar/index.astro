@@ -1,83 +1,283 @@
 ---
+// Los 12 meses agrupados por estación, con un filtro por tipo de viaje
+// ("quiero playa" → qué meses). Todo está en el HTML; el JS solo filtra.
 import Sitio from "../../layouts/Sitio.astro";
 import CabezaPagina from "../../components/sitio/CabezaPagina.astro";
+import IconoTipo from "../../components/sitio/IconoTipo.astro";
 import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
-import { mesNombre, mesTitulo } from "../../lib/contenido";
+import { ESTACIONES, TIPOS_DESTINO, mesNombre, mesTitulo, type TipoDestino } from "../../lib/contenido";
+import { getMedia, mediaSrcset, mediaUrl } from "../../lib/media";
 import { listarSalidas, mesDeSalida } from "../../lib/salidas";
 import { esquemaMigas } from "../../lib/seo";
 import { getContenido } from "../../lib/sitio";
 
 const { meses } = getContenido();
 const salidas = await listarSalidas();
+const tipos = Object.keys(TIPOS_DESTINO) as TipoDestino[];
+
+/** Portada del mes: la primera foto de un destino o, si no hay, la de una salida de ese mes. */
+function portada(n: number) {
+	for (const d of meses[n - 1].destinos) {
+		const m = getMedia(d.foto);
+		if (m) return { src: mediaUrl(m.id, 960), srcset: mediaSrcset(m) };
+	}
+	const s = salidas.find((x) => mesDeSalida(x) === n && x.fotos[0]);
+	return s ? { src: s.fotos[0].url, srcset: s.fotos[0].srcset } : null;
+}
 ---
 
 <Sitio
 	titulo="Cuándo viajar: adónde ir en cada mes del año"
-	descripcion="Guía mes a mes para elegir destino: adónde conviene viajar en enero, febrero, marzo y cada mes del año, según clima, temporada y festividades."
+	descripcion="Guía mes a mes para elegir destino desde Argentina: adónde conviene viajar en cada mes según clima, temporada y festividades. Playa, naturaleza, ciudades, nieve y más."
 	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Cuándo viajar", url: "/cuando-viajar/" }], Astro.site!)]}
 >
-	<CabezaPagina titulo="Adónde viajar" acento="en cada mes" />
+	<CabezaPagina titulo="Adónde viajar" acento="en cada mes" bajada="Elegí qué tipo de viaje buscás y te mostramos los mejores meses para hacerlo." />
 
-	<section class="contenedor meses">
-		{
-			meses.map((m, i) => {
-				const n = i + 1;
-				const cant = salidas.filter((s) => mesDeSalida(s) === n).length;
-				return (
-					<a href={`/cuando-viajar/${mesNombre(n)}/`} class="mes">
-						<span class="nombre">{mesTitulo(n)}</span>
-						<span class="titulo">{m.titulo}</span>
-						<span class="destinos">{m.destinos.map((d) => d.nombre).join(" · ")}</span>
-						{cant > 0 && <span class="chip">{cant === 1 ? "1 salida grupal" : `${cant} salidas grupales`}</span>}
-					</a>
-				);
-			})
-		}
-	</section>
+	<div class="contenedor">
+		<div class="filtros" role="group" aria-label="Tipo de viaje">
+			<button type="button" class="filtro activo" data-tipo="">Todos</button>
+			{
+				tipos.map((t) => (
+					<button type="button" class="filtro" data-tipo={t}>
+						<IconoTipo tipo={t} class="ico" />
+						{TIPOS_DESTINO[t]}
+					</button>
+				))
+			}
+		</div>
+	</div>
 
-	<div style="height:96px"></div>
+	{
+		ESTACIONES.map((e) => (
+			<section class="contenedor estacion">
+				<h2>{e.nombre}</h2>
+				<div class="meses">
+					{e.meses.map((n) => {
+						const m = meses[n - 1];
+						const foto = portada(n);
+						const cant = salidas.filter((s) => mesDeSalida(s) === n).length;
+						const tiposMes = [...new Set(m.destinos.map((d) => d.tipo))];
+						return (
+							<a href={`/cuando-viajar/${mesNombre(n)}/`} class={`mes tipo-${m.destinos[0]?.tipo ?? "naturaleza"}`} data-tipos={tiposMes.join(" ")}>
+								<div class="tapa">
+									{foto ? (
+										<img src={foto.src} srcset={foto.srcset} sizes="(max-width: 700px) 100vw, 33vw" alt="" loading="lazy" />
+									) : (
+										<IconoTipo tipo={m.destinos[0]?.tipo ?? "naturaleza"} class="ico-tapa" />
+									)}
+									<span class="nombre">{mesTitulo(n)}</span>
+									{cant > 0 && <span class="chip-salida">{cant === 1 ? "1 salida grupal" : `${cant} salidas grupales`}</span>}
+								</div>
+								<div class="cuerpo">
+									<b class="titulo">{m.titulo}</b>
+									<ul>
+										{m.destinos.map((d) => (
+											<li data-tipo={d.tipo}>
+												<IconoTipo tipo={d.tipo} class="ico" />
+												{d.nombre}
+											</li>
+										))}
+									</ul>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+		))
+	}
+
+	<div style="height:72px"></div>
 	<LlamadaFinal />
 </Sitio>
 
 <style>
+	.filtros {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 8px;
+	}
+	.filtro {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 8px 16px;
+		border: 1px solid var(--linea);
+		border-radius: 999px;
+		background: var(--blanco);
+		color: var(--tinta);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.filtro .ico {
+		width: 20px;
+		height: 20px;
+	}
+	.filtro.activo {
+		background: var(--tinta);
+		border-color: var(--tinta);
+		color: var(--papel);
+	}
+	.estacion {
+		margin-top: clamp(40px, 6vw, 64px);
+	}
+	.estacion h2 {
+		font-size: clamp(1.8rem, 3vw, 2.4rem);
+		margin-bottom: 18px;
+	}
 	.meses {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 20px;
 	}
 	.mes {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		padding: 24px;
 		border-radius: var(--radio);
+		overflow: hidden;
 		background: var(--blanco);
-		border: 1px solid var(--linea);
+		box-shadow: var(--sombra);
 		text-decoration: none;
-		transition: border-color 0.15s ease, transform 0.15s ease;
+		transition:
+			transform 0.15s ease,
+			opacity 0.2s ease;
 	}
 	.mes:hover {
-		border-color: var(--verde);
-		transform: translateY(-2px);
+		transform: translateY(-3px);
+	}
+	.tapa {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		display: grid;
+		place-items: center;
+		background: var(--placa-fondo);
+		color: var(--placa-tinta);
+		overflow: hidden;
+	}
+	.tapa img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.tapa::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(0deg, rgb(10 14 12 / 55%), rgb(10 14 12 / 0%) 55%);
+	}
+	.ico-tapa {
+		width: 30%;
+		opacity: 0.55;
 	}
 	.nombre {
+		position: absolute;
+		left: 18px;
+		bottom: 12px;
+		z-index: 1;
 		font-family: var(--f-titulo);
 		font-weight: 800;
-		font-size: 2.2rem;
-		text-transform: uppercase;
+		font-size: 2.4rem;
 		line-height: 1;
+		text-transform: uppercase;
+		color: #fff;
+	}
+	.chip-salida {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		z-index: 1;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: var(--coral);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.cuerpo {
+		padding: 16px 18px 20px;
 	}
 	.titulo {
+		display: block;
 		font-family: var(--f-acento);
 		font-style: italic;
+		font-weight: 500;
+		font-size: 1.15rem;
+		color: var(--verde-oscuro);
+		margin-bottom: 10px;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 6px;
+	}
+	li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--tinta-suave);
+		font-size: 0.95rem;
+	}
+	li .ico {
+		width: 18px;
+		height: 18px;
+		flex: none;
 		color: var(--verde);
 	}
-	.destinos {
-		color: var(--tinta-suave);
-		font-size: 0.92rem;
+	/* Colores de la tapa cuando no hay foto (mismos que las placas de destino). */
+	.tipo-playa {
+		--placa-fondo: linear-gradient(160deg, #cfe9ef, #8cc6d4);
+		--placa-tinta: #1d5d70;
 	}
-	.chip {
-		align-self: flex-start;
-		margin-top: 6px;
+	.tipo-naturaleza {
+		--placa-fondo: linear-gradient(160deg, #d8ece3, #9fd0b8);
+		--placa-tinta: var(--verde-oscuro);
+	}
+	.tipo-ciudades {
+		--placa-fondo: linear-gradient(160deg, #f3e6d6, #e2c4a2);
+		--placa-tinta: #7a4b22;
+	}
+	.tipo-cultura {
+		--placa-fondo: linear-gradient(160deg, #f6dfd6, #e7ab98);
+		--placa-tinta: #8a3a26;
+	}
+	.tipo-nieve {
+		--placa-fondo: linear-gradient(160deg, #eef2f7, #c7d4e6);
+		--placa-tinta: #3d5677;
+	}
+	.tipo-vinos {
+		--placa-fondo: linear-gradient(160deg, #eedbe2, #c99aab);
+		--placa-tinta: #6b2a40;
+	}
+	/* Filtro activo: se apagan los meses sin ese tipo y se resalta el destino. */
+	:global(body[data-tipo]) .mes:not(.coincide) {
+		opacity: 0.3;
+	}
+	li.resaltado {
+		color: var(--tinta);
+		font-weight: 700;
 	}
 </style>
+
+<script>
+	const botones = [...document.querySelectorAll<HTMLButtonElement>(".filtro")];
+	const meses = [...document.querySelectorAll<HTMLElement>(".mes")];
+	for (const b of botones) {
+		b.addEventListener("click", () => {
+			const tipo = b.dataset.tipo ?? "";
+			botones.forEach((x) => x.classList.toggle("activo", x === b));
+			if (tipo) document.body.dataset.tipo = tipo;
+			else delete document.body.dataset.tipo;
+			for (const m of meses) {
+				m.classList.toggle("coincide", !!tipo && (m.dataset.tipos ?? "").split(" ").includes(tipo));
+				m.querySelectorAll<HTMLElement>("li").forEach((li) => li.classList.toggle("resaltado", !!tipo && li.dataset.tipo === tipo));
+			}
+		});
+	}
+</script>

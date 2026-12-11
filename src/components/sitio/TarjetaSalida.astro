@@ -33,7 +33,7 @@ const claseEstado = { abierta: "chip", ultimos: "chip chip-ambar", agotada: "chi
 					<small>{anio}</small>
 				</span>
 				<span class="chips">
-					{s.soloMujeres && <span class="chip chip-blanco">Viaje de mujeres</span>}
+					{!s.soloMujeres && <span class="chip chip-blanco">Grupo mixto</span>}
 					{s.etiqueta && <span class="chip chip-coral">{s.etiqueta}</span>}
 				</span>
 			</div>

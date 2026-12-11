@@ -1,23 +1,28 @@
 ---
-// "Adónde ir según el mes": doce pestañas, todas renderizadas en el HTML (para
-// Google); el JS solo cambia cuál se ve. Suma las salidas grupales de ese mes.
+// "Adónde ir según el mes": doce pestañas, todas en el HTML (para Google); el
+// JS solo cambia cuál se ve. Cada mes muestra sus destinos con foto y las
+// salidas grupales que salen ese mes.
 import { mesNombre, mesTitulo } from "../../lib/contenido";
 import { fechaCorta } from "../../lib/formato";
-import { mesDeSalida, type Salida } from "../../lib/salidas";
-import { getContenido } from "../../lib/sitio";
+import { ESTADOS_SALIDA, mesDeSalida, type Salida } from "../../lib/salidas";
+import { getContenido, whatsappPrincipal } from "../../lib/sitio";
+import Icono from "./Icono.astro";
+import TarjetaDestino from "./TarjetaDestino.astro";
 
 interface Props {
 	salidas: Salida[];
 }
 const { salidas } = Astro.props;
 const { meses } = getContenido();
-const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
+const inicial = ((new Date().getMonth() + 1) % 12) + 1; // el mes que viene
+const conSalidas = new Set(salidas.map(mesDeSalida));
 ---
 
 <section class="seccion seccion-menta" id="cuando-viajar">
 	<div class="contenedor">
 		<div class="encabezado">
 			<h2>Adónde ir <span class="acento">según el mes</span></h2>
+			<a class="enlace-flecha" href="/cuando-viajar/">Los 12 meses</a>
 		</div>
 
 		<div class="pestanas" role="tablist" aria-label="Meses">
@@ -30,13 +35,14 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 						aria-controls={`mes-${i + 1}`}
 						aria-selected={i + 1 === inicial ? "true" : "false"}
 						tabindex={i + 1 === inicial ? 0 : -1}
-						data-mes={i + 1}
 					>
 						{mesTitulo(i + 1).slice(0, 3)}
+						{conSalidas.has(i + 1) && <span class="punto" title="Hay salida grupal" />}
 					</button>
 				))
 			}
 		</div>
+		<p class="referencia"><span class="punto" /> Meses con salida grupal</p>
 
 		{
 			meses.map((m, i) => {
@@ -45,37 +51,47 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 				return (
 					<div class="panel" role="tabpanel" id={`mes-${n}`} aria-labelledby={`mes-tab-${n}`} hidden={n !== inicial}>
 						<div class="intro">
-							<h3>{m.titulo}</h3>
-							<p>{m.texto}</p>
-							<a class="enlace-flecha" href={`/cuando-viajar/${mesNombre(n)}/`}>
-								Viajar en {mesNombre(n)}
-							</a>
+							<div>
+								<h3>{m.titulo}</h3>
+								<p class="texto">{m.texto}</p>
+							</div>
+							<div class="acciones">
+								<a class="boton boton-borde" href={`/cuando-viajar/${mesNombre(n)}/`}>
+									Viajar en {mesNombre(n)} <Icono nombre="flecha" />
+								</a>
+								<a class="boton boton-verde" href={whatsappPrincipal(`Hola! Quiero viajar en ${mesNombre(n)}.`)} target="_blank" rel="noopener">
+									<Icono nombre="whatsapp" /> Armalo con nosotras
+								</a>
+							</div>
 						</div>
-						<ul class="destinos">
+
+						<div class="grilla">
 							{m.destinos.map((d) => (
-								<li>
-									<b>{d.nombre}</b>
-									<span>{d.porque}</span>
-								</li>
+								<TarjetaDestino destino={d} mes={n} />
 							))}
-						</ul>
-						<div class="salidas">
-							<p class="rotulo">Salidas grupales en {mesNombre(n)}</p>
-							{delMes.length ? (
+						</div>
+
+						{delMes.length > 0 && (
+							<div class="salidas">
+								<p class="rotulo">Salidas grupales en {mesNombre(n)}</p>
 								<ul>
 									{delMes.map((s) => (
 										<li>
 											<a href={`/salidas-grupales/${s.slug}/`}>
-												<span class="f">{fechaCorta(s.fechaInicio)}</span>
-												<span>{s.titulo}</span>
+												{s.fotos[0] ? <img src={s.fotos[0].url} alt="" loading="lazy" width="96" height="72" /> : <span class="sin-foto" />}
+												<span class="dato">
+													<b>{s.titulo}</b>
+													<small>
+														{fechaCorta(s.fechaInicio)} · {ESTADOS_SALIDA[s.estado]}
+													</small>
+												</span>
+												<Icono nombre="flecha" class="ir" />
 											</a>
 										</li>
 									))}
 								</ul>
-							) : (
-								<p class="vacio">Este mes no tenemos salida grupal, pero te armamos el viaje a medida.</p>
-							)}
-						</div>
+							</div>
+						)}
 					</div>
 				);
 			})
@@ -84,13 +100,20 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 </section>
 
 <style>
+	.encabezado {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
 	.pestanas {
 		display: grid;
 		grid-template-columns: repeat(12, 1fr);
 		gap: 6px;
-		margin-bottom: 20px;
 	}
 	.pestanas button {
+		position: relative;
 		font-family: var(--f-titulo);
 		font-weight: 700;
 		font-size: 1.15rem;
@@ -101,98 +124,118 @@ const inicial = (new Date().getMonth() + 1) % 12 + 1; // el mes que viene
 		background: var(--blanco);
 		color: var(--tinta-suave);
 		cursor: pointer;
+		transition: background 0.15s ease;
+	}
+	.pestanas button:hover {
+		background: var(--verde-claro);
 	}
 	.pestanas button[aria-selected="true"] {
-		background: var(--verde);
-		color: #fff;
+		background: var(--tinta);
+		color: var(--papel);
 	}
-	.panel {
-		display: grid;
-		grid-template-columns: 1.1fr 1.2fr 1fr;
-		gap: 28px;
-		background: var(--blanco);
-		border-radius: var(--radio);
-		padding: clamp(22px, 3vw, 36px);
-		box-shadow: var(--sombra);
+	.punto {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--coral);
+	}
+	.pestanas .punto {
+		position: absolute;
+		top: 7px;
+		right: 9px;
+	}
+	.referencia {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 10px 0 28px;
+		font-size: 0.85rem;
+		color: var(--gris);
 	}
 	.panel[hidden] {
 		display: none;
 	}
+	.intro {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 24px;
+		flex-wrap: wrap;
+		margin-bottom: 24px;
+	}
 	.intro h3 {
-		font-size: 2rem;
-		margin: 0 0 0.4em;
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		margin: 0 0 0.2em;
 	}
-	.intro p {
-		color: var(--tinta-suave);
-	}
-	.destinos {
-		list-style: none;
+	.texto {
 		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 14px;
-		align-content: start;
-	}
-	.destinos li {
-		display: grid;
-		gap: 2px;
-		padding: 14px 16px;
-		border-radius: 12px;
-		background: var(--menta);
-	}
-	.destinos b {
-		font-size: 1.05rem;
-	}
-	.destinos span {
 		color: var(--tinta-suave);
-		font-size: 0.93rem;
+		font-size: 1.1rem;
+		max-width: 46ch;
+	}
+	.acciones {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 20px;
+	}
+	.salidas {
+		margin-top: 28px;
 	}
 	.rotulo {
-		font-size: 0.75rem;
 		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--gris);
+		margin: 0 0 10px;
 	}
 	.salidas ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 8px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+		gap: 12px;
 	}
 	.salidas a {
 		display: flex;
-		gap: 12px;
+		gap: 14px;
 		align-items: center;
 		text-decoration: none;
-		font-weight: 700;
-		padding: 10px 12px;
-		border: 1px solid var(--linea);
-		border-radius: 12px;
+		padding: 10px;
+		padding-right: 18px;
+		background: var(--blanco);
+		border-radius: 14px;
+		box-shadow: var(--sombra);
 	}
-	.salidas a:hover {
-		border-color: var(--verde);
-	}
-	.f {
-		font-family: var(--f-titulo);
-		text-transform: uppercase;
-		background: var(--tinta);
-		color: var(--papel);
-		border-radius: 8px;
-		padding: 4px 8px;
+	.salidas img,
+	.sin-foto {
+		width: 96px;
+		height: 72px;
+		border-radius: 10px;
+		object-fit: cover;
 		flex: none;
+		background: var(--verde-claro);
 	}
-	.vacio {
-		color: var(--tinta-suave);
-		font-size: 0.95rem;
+	.dato {
+		display: grid;
+		gap: 2px;
+		flex: 1;
+	}
+	.dato small {
+		color: var(--gris);
+	}
+	.salidas a > :global(svg) {
+		width: 20px;
+		height: 20px;
+		flex: none;
+		color: var(--verde);
 	}
 	@media (max-width: 960px) {
 		.pestanas {
 			grid-template-columns: repeat(6, 1fr);
-		}
-		.panel {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>

@@ -12,7 +12,8 @@ const actual = Astro.url.pathname;
 <header class:list={["cabecera", { "sobre-hero": sobreHero }]} data-cabecera>
 	<div class="contenedor fila">
 		<a href="/" class="marca" aria-label="Parla di Viaggi, inicio">
-			<img src="/imgs/logo.png" alt="" width="44" height="40" />
+			<img class="logo-claro" src="/imgs/logo-claro.png" alt="" width="44" height="43" />
+			<img class="logo-oscuro" src="/imgs/logo-oscuro.png" alt="" width="44" height="43" />
 			<span class="palabra">Parla<br />di Viaggi</span>
 		</a>
 
@@ -85,8 +86,17 @@ const actual = Astro.url.pathname;
 	.marca img {
 		width: 44px;
 		height: auto;
-		border-radius: 50%;
-		background: #fff;
+	}
+	/* Sobre el video va el logo de trazo blanco; con fondo claro, el normal. */
+	.logo-oscuro,
+	.sobre-hero.con-scroll .logo-oscuro {
+		display: none;
+	}
+	.sobre-hero .logo-oscuro {
+		display: block;
+	}
+	.sobre-hero:not(.con-scroll) .logo-claro {
+		display: none;
 	}
 	.palabra {
 		font-family: var(--f-titulo);
