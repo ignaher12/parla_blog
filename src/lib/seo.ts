@@ -34,7 +34,6 @@ export function esquemaAgencia(site: URL) {
 			addressCountry: 'AR',
 		},
 		areaServed: { '@type': 'Country', name: 'Argentina' },
-		openingHours: negocio.horario || undefined,
 		sameAs: [instagram],
 		knowsAbout: ['Viajes a medida', 'Salidas grupales', 'Viajes para mujeres', 'Turismo internacional', 'Turismo nacional'],
 	};

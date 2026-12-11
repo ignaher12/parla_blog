@@ -7,11 +7,18 @@ import { MEDIA_DIR } from '../../lib/db';
 
 export const GET: APIRoute = async ({ params }) => {
 	const archivo = params.archivo ?? '';
-	if (!/^[a-f0-9]{16}-(480|960|1600)\.webp$/.test(archivo)) return new Response('No existe', { status: 404 });
+	const tipo = /^[a-f0-9]{16}-(480|960|1600)\.webp$/.test(archivo)
+		? 'image/webp'
+		: /^[a-f0-9]{16}\.mp4$/.test(archivo)
+			? 'video/mp4'
+			: /^[a-f0-9]{16}\.webm$/.test(archivo)
+				? 'video/webm'
+				: null;
+	if (!tipo) return new Response('No existe', { status: 404 });
 	try {
 		const datos = await fs.readFile(path.join(MEDIA_DIR, archivo));
 		return new Response(datos, {
-			headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' },
+			headers: { 'Content-Type': tipo, 'Cache-Control': 'public, max-age=31536000, immutable' },
 		});
 	} catch {
 		return new Response('No existe', { status: 404 });

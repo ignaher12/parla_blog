@@ -41,6 +41,7 @@ const anio = new Date().getFullYear();
 							<Icono nombre="instagram" /> Instagram
 						</a>
 					</li>
+					{negocio.telefono && <li><a href={`tel:${negocio.telefono.replace(/[^\d+]/g, "")}`}>{negocio.telefono}</a></li>}
 					{negocio.email && <li><a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>}
 				</ul>
 				{
@@ -50,6 +51,7 @@ const anio = new Date().getFullYear();
 						</p>
 					)
 				}
+				{negocio.horario && <p class="direccion">{negocio.horario}</p>}
 			</div>
 		</div>
 		<div class="abajo">

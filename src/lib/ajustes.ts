@@ -1,6 +1,10 @@
-// Ajustes generales del sitio que se editan desde el panel (contacto, inicio).
+// Lo que se edita desde el panel: contacto y el contenido de cada sección del
+// sitio. Cada sección se guarda como una fila de `ajustes` (JSON) y queda en el
+// historial al cambiar. Mientras una sección no se guarde, se usa el valor
+// inicial de contenido.ts.
+import { CONTENIDO_POR_DEFECTO, type Contenido, type Mes } from './contenido';
 import { getDb, registrarHistorial } from './db';
-import type { Ajustes, Contacto, Inicio } from './tipos';
+import type { Ajustes, Contacto } from './tipos';
 
 export const AJUSTES_POR_DEFECTO: Ajustes = {
 	contacto: {
@@ -10,74 +14,52 @@ export const AJUSTES_POR_DEFECTO: Ajustes = {
 		],
 		instagram: 'https://www.instagram.com/parladiviaggi.viajes/',
 	},
-	inicio: {
-		hero_titulo: 'Parla di Viaggi',
-		hero_subtitulo: 'Agencia de viajes.',
-		hero_texto:
-			'Nos especializamos en acompañar a cada viajero desde el primer contacto, ofreciendo asesoramiento personalizado y una planificación cuidadosa en cada etapa del viaje.',
-		hero_texto2:
-			'Nuestro objetivo es simple: que disfrutes de tu experiencia sin preocupaciones, sabiendo que cada detalle fue pensado para vos.',
-		hero_imagen: null,
-		mujeres_titulo: 'Viajes Especializados para Mujeres',
-		mujeres_destacado: 'Seguridad, compañía y disfrute',
-		mujeres_texto:
-			'Uno de nuestros principales diferenciales es la organización de viajes pensados especialmente para mujeres. Diseñamos experiencias que priorizan la seguridad, la comodidad, el acompañamiento y el disfrute, creando itinerarios adaptados a los intereses y necesidades de mujeres que desean viajar solas, con amigas o en grupos afines.',
-		mujeres_imagen: null,
-	},
+	...CONTENIDO_POR_DEFECTO,
 };
 
 export type ClaveAjuste = keyof Ajustes;
 export const CLAVES = Object.keys(AJUSTES_POR_DEFECTO) as ClaveAjuste[];
 
-export function getAjuste<K extends ClaveAjuste>(clave: K): Ajustes[K] {
+function leer(clave: string): unknown {
 	const f = getDb().prepare('SELECT valor FROM ajustes WHERE clave = ?').get(clave) as { valor: string } | undefined;
-	const guardado = f ? JSON.parse(f.valor) : {};
-	return { ...AJUSTES_POR_DEFECTO[clave], ...guardado };
+	if (!f) return undefined;
+	try {
+		return JSON.parse(f.valor);
+	} catch {
+		return undefined;
+	}
 }
 
-const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const idMedia = (v: unknown) => (typeof v === 'string' && /^[a-f0-9]{16}$/.test(v) ? v : null);
+/**
+ * Valor guardado (re-validado, por si cambió la forma) o el inicial. Pasar
+ * otra vez por el validador hace que un campo nuevo tome su valor inicial y
+ * que uno viejo que ya no existe se ignore.
+ */
+export function getAjuste<K extends ClaveAjuste>(clave: K): Ajustes[K] {
+	const enCache = cache.get(clave);
+	if (enCache) return structuredClone(enCache) as Ajustes[K];
+	const valor = calcular(clave);
+	cache.set(clave, valor);
+	return structuredClone(valor);
+}
 
-const VALIDADORES: { [K in ClaveAjuste]: (d: Record<string, unknown>) => Ajustes[K] } = {
-	contacto(d): Contacto {
-		const asesoras = Array.isArray(d.asesoras)
-			? d.asesoras
-					.map((a: Record<string, unknown>) => ({
-						nombre: texto(a?.nombre, 40),
-						whatsapp: texto(a?.whatsapp, 30).replace(/\D/g, ''),
-						activa: a?.activa !== false,
-					}))
-					.filter((a) => a.nombre && a.whatsapp.length >= 10)
-					.slice(0, 10)
-			: [];
-		const ig = texto(d.instagram, 200);
-		return {
-			asesoras,
-			instagram: /^https:\/\/(www\.)?instagram\.com\//.test(ig) ? ig : AJUSTES_POR_DEFECTO.contacto.instagram,
-		};
-	},
-	inicio(d): Inicio {
-		const def = AJUSTES_POR_DEFECTO.inicio;
-		return {
-			hero_titulo: texto(d.hero_titulo, 80) || def.hero_titulo,
-			hero_subtitulo: texto(d.hero_subtitulo, 120),
-			hero_texto: texto(d.hero_texto, 600),
-			hero_texto2: texto(d.hero_texto2, 600),
-			hero_imagen: idMedia(d.hero_imagen),
-			mujeres_titulo: texto(d.mujeres_titulo, 120),
-			mujeres_destacado: texto(d.mujeres_destacado, 120),
-			mujeres_texto: texto(d.mujeres_texto, 1500),
-			mujeres_imagen: idMedia(d.mujeres_imagen),
-		};
-	},
-};
+// Se lee en cada página (y varias veces por página): se guarda en memoria y se
+// invalida al guardar. Hay un solo proceso de Node, así que no hay otra copia.
+const cache = new Map<ClaveAjuste, unknown>();
 
-export function guardarAjuste<K extends ClaveAjuste>(clave: K, datos: Record<string, unknown>, usuario: string): Ajustes[K] {
+function calcular<K extends ClaveAjuste>(clave: K): Ajustes[K] {
+	const guardado = leer(clave);
+	if (guardado === undefined) return structuredClone(AJUSTES_POR_DEFECTO[clave]);
+	return VALIDADORES[clave](guardado);
+}
+
+export function guardarAjuste<K extends ClaveAjuste>(clave: K, datos: unknown, usuario: string): Ajustes[K] {
 	const valor = VALIDADORES[clave](datos);
 	registrarHistorial('ajuste', clave, 'editar', getAjuste(clave), usuario);
 	getDb()
 		.prepare('INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor')
 		.run(clave, JSON.stringify(valor));
+	cache.delete(clave);
 	return valor;
 }
 
@@ -86,3 +68,150 @@ export function asesorasActivas() {
 	const activas = getAjuste('contacto').asesoras.filter((a) => a.activa);
 	return activas.length ? activas : AJUSTES_POR_DEFECTO.contacto.asesoras;
 }
+
+// --- Validación ---------------------------------------------------------------
+
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
+const lista = (v: unknown, max: number): Obj[] => (Array.isArray(v) ? v.slice(0, max).map(obj) : []);
+const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '');
+/** Texto con respaldo: si queda vacío, vuelve el inicial (para títulos que no pueden faltar). */
+const textoO = (v: unknown, max: number, def: string) => texto(v, max) || def;
+
+/** Foto: id de la biblioteca del panel o una imagen fija del sitio (/imgs/...). */
+const imagen = (v: unknown): string | null => {
+	if (typeof v !== 'string') return null;
+	if (/^[a-f0-9]{16}$/.test(v)) return v;
+	if (/^\/imgs\/[\w.-]+\.(jpe?g|png|webp)$/.test(v)) return v;
+	return null;
+};
+
+/** Video de portada subido al panel (/media/<id>.mp4). */
+const videoPortada = (v: unknown): string | null =>
+	typeof v === 'string' && /^\/media\/[a-f0-9]{16}\.(mp4|webm)$/.test(v) ? v : null;
+
+/** Link a un video de YouTube (es el único que se puede incrustar sin cookies). */
+const videoYoutube = (v: unknown): string | null => {
+	const t = texto(v, 300);
+	return /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/)|youtu\.be\/)[\w-]{11}/.test(t) ? t : null;
+};
+
+const D = CONTENIDO_POR_DEFECTO;
+
+const VALIDADORES: { [K in ClaveAjuste]: (d: unknown) => Ajustes[K] } = {
+	contacto(d): Contacto {
+		const o = obj(d);
+		const asesoras = lista(o.asesoras, 10)
+			.map((a) => ({
+				nombre: texto(a.nombre, 40),
+				whatsapp: texto(a.whatsapp, 30).replace(/\D/g, ''),
+				activa: a.activa !== false,
+			}))
+			.filter((a) => a.nombre && a.whatsapp.length >= 10);
+		const ig = texto(o.instagram, 200);
+		return {
+			asesoras,
+			instagram: /^https:\/\/(www\.)?instagram\.com\//.test(ig) ? ig : AJUSTES_POR_DEFECTO.contacto.instagram,
+		};
+	},
+	negocio(d): Contenido['negocio'] {
+		const o = obj(d);
+		const email = texto(o.email, 120);
+		return {
+			nombre: textoO(o.nombre, 80, D.negocio.nombre),
+			ciudad: textoO(o.ciudad, 80, D.negocio.ciudad),
+			provincia: textoO(o.provincia, 80, D.negocio.provincia),
+			direccion: texto(o.direccion, 160),
+			telefono: texto(o.telefono, 40),
+			email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
+			horario: texto(o.horario, 160),
+			fundacion: /^\d{4}$/.test(texto(o.fundacion, 4)) ? texto(o.fundacion, 4) : '',
+		};
+	},
+	hero(d): Contenido['hero'] {
+		const o = obj(d);
+		return {
+			titulo: textoO(o.titulo, 60, D.hero.titulo),
+			titulo_acento: texto(o.titulo_acento, 40),
+			bajada: texto(o.bajada, 300),
+			video: videoPortada(o.video),
+			imagen: imagen(o.imagen),
+		};
+	},
+	caminos(d): Contenido['caminos'] {
+		const o = obj(d);
+		return {
+			medida_titulo: textoO(o.medida_titulo, 60, D.caminos.medida_titulo),
+			medida_texto: texto(o.medida_texto, 300),
+			grupales_titulo: textoO(o.grupales_titulo, 60, D.caminos.grupales_titulo),
+			grupales_texto: texto(o.grupales_texto, 300),
+		};
+	},
+	cifras(d) {
+		return lista(d, 4)
+			.map((c) => ({ valor: texto(c.valor, 20), texto: texto(c.texto, 60) }))
+			.filter((c) => c.valor && c.texto);
+	},
+	a_medida(d): Contenido['a_medida'] {
+		const o = obj(d);
+		return {
+			titulo: textoO(o.titulo, 100, D.a_medida.titulo),
+			pasos: lista(o.pasos, 6)
+				.map((p) => ({ titulo: texto(p.titulo, 60), texto: texto(p.texto, 300) }))
+				.filter((p) => p.titulo),
+		};
+	},
+	mujeres(d): Contenido['mujeres'] {
+		const o = obj(d);
+		return {
+			titulo: textoO(o.titulo, 80, D.mujeres.titulo),
+			texto: texto(o.texto, 800),
+			imagen: imagen(o.imagen),
+		};
+	},
+	testimonios(d) {
+		return lista(d, 12)
+			.map((t) => ({
+				nombre: texto(t.nombre, 60),
+				viaje: texto(t.viaje, 80),
+				texto: texto(t.texto, 700),
+				video: videoYoutube(t.video),
+				foto: null,
+			}))
+			.filter((t) => t.nombre && (t.texto || t.video));
+	},
+	meses(d) {
+		// Siempre 12, en orden: un mes sin cargar conserva el inicial.
+		const l = Array.isArray(d) ? d : [];
+		return D.meses.map((def, i): Mes => {
+			const o = obj(l[i]);
+			if (!Object.keys(o).length) return structuredClone(def);
+			return {
+				titulo: textoO(o.titulo, 80, def.titulo),
+				texto: texto(o.texto, 300),
+				destinos: lista(o.destinos, 6)
+					.map((x) => ({ nombre: texto(x.nombre, 80), porque: texto(x.porque, 200) }))
+					.filter((x) => x.nombre),
+			};
+		});
+	},
+	equipo(d) {
+		return lista(d, 12)
+			.map((p) => ({
+				nombre: texto(p.nombre, 60),
+				rol: texto(p.rol, 60),
+				texto: texto(p.texto, 500),
+				foto: imagen(p.foto),
+			}))
+			.filter((p) => p.nombre);
+	},
+	nosotras(d): Contenido['nosotras'] {
+		const o = obj(d);
+		return { titulo: textoO(o.titulo, 100, D.nosotras.titulo), texto: texto(o.texto, 4000) };
+	},
+	preguntas(d) {
+		return lista(d, 20)
+			.map((p) => ({ pregunta: texto(p.pregunta, 200), respuesta: texto(p.respuesta, 1500) }))
+			.filter((p) => p.pregunta && p.respuesta);
+	},
+};

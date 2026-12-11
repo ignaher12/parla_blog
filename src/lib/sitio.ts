@@ -3,9 +3,11 @@ import { whatsappUrl } from '../consts';
 import { asesorasActivas, getAjuste } from './ajustes';
 import { CONTENIDO_POR_DEFECTO, type Contenido } from './contenido';
 
-/** Contenido del sitio. (El panel lo va a poder editar; por ahora, los valores iniciales.) */
+const SECCIONES = Object.keys(CONTENIDO_POR_DEFECTO) as (keyof Contenido)[];
+
+/** Contenido del sitio: lo guardado desde el panel o, si no, el valor inicial. */
 export function getContenido(): Contenido {
-	return structuredClone(CONTENIDO_POR_DEFECTO);
+	return Object.fromEntries(SECCIONES.map((k) => [k, getAjuste(k)])) as unknown as Contenido;
 }
 
 export const NAVEGACION = [

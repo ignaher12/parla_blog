@@ -937,3 +937,28 @@ a:focus-visible {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* --- Contenido del sitio ------------------------------------------------- */
+.aviso-pendiente {
+	margin: -4px 0 14px;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: #fff6e0;
+	color: #7a5a00;
+	font-size: 14px;
+}
+.meses-chips {
+	margin-bottom: 16px;
+}
+.selector-video {
+	display: grid;
+	gap: 10px;
+}
+.selector-video video {
+	width: 100%;
+	max-width: 480px;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 12px;
+	background: var(--menta);
+}

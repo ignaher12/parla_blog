@@ -1,4 +1,5 @@
 // Tipos compartidos entre el servidor y el panel admin (sin dependencias de Node).
+import type { Contenido } from './contenido';
 
 export interface Asesora {
 	nombre: string;
@@ -11,22 +12,8 @@ export interface Contacto {
 	instagram: string;
 }
 
-export interface Inicio {
-	hero_titulo: string;
-	hero_subtitulo: string;
-	hero_texto: string;
-	hero_texto2: string;
-	hero_imagen: string | null;
-	mujeres_titulo: string;
-	mujeres_destacado: string;
-	mujeres_texto: string;
-	mujeres_imagen: string | null;
-}
-
-export interface Ajustes {
-	contacto: Contacto;
-	inicio: Inicio;
-}
+/** Lo que se edita desde el panel: contacto + cada sección del contenido. */
+export type Ajustes = { contacto: Contacto } & Contenido;
 
 export interface MediaInfo {
 	id: string;

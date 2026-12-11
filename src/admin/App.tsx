@@ -1,14 +1,19 @@
 // Panel de administración de Parla di Viaggi.
 import { useEffect, useState } from 'preact/hooks';
-import { EditorContacto, EditorInicio } from './Ajustes';
+import { EditorContacto } from './Ajustes';
 import { api } from './api';
 import { Avisos } from './avisos';
 import { useRuta } from './navegacion';
 import { ListaSalidas } from './Salidas';
+import { EditorInicio, EditorMeses, EditorNosotras, EditorOpiniones, EditorPreguntas } from './Secciones';
 
 const MENU = [
 	{ ruta: '/', texto: 'Salidas grupales', icono: '✈️' },
 	{ ruta: '/inicio', texto: 'Inicio', icono: '🏠' },
+	{ ruta: '/opiniones', texto: 'Opiniones', icono: '⭐' },
+	{ ruta: '/meses', texto: 'Cuándo viajar', icono: '📅' },
+	{ ruta: '/nosotras', texto: 'Nosotras', icono: '👋' },
+	{ ruta: '/preguntas', texto: 'Preguntas', icono: '❓' },
 	{ ruta: '/contacto', texto: 'Contacto', icono: '💬' },
 ];
 
@@ -23,6 +28,10 @@ export default function App() {
 
 	let pantalla;
 	if (camino === '/inicio') pantalla = <EditorInicio />;
+	else if (camino === '/opiniones') pantalla = <EditorOpiniones />;
+	else if (camino === '/meses') pantalla = <EditorMeses />;
+	else if (camino === '/nosotras') pantalla = <EditorNosotras />;
+	else if (camino === '/preguntas') pantalla = <EditorPreguntas />;
 	else if (camino === '/contacto') pantalla = <EditorContacto />;
 	else pantalla = <ListaSalidas />;
 

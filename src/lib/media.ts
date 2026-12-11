@@ -12,6 +12,7 @@ sharp.cache(false);
 export const ANCHOS = [480, 960, 1600] as const;
 export type Ancho = (typeof ANCHOS)[number];
 export const MAX_BYTES = 15 * 1024 * 1024;
+export const MAX_BYTES_VIDEO = 40 * 1024 * 1024;
 
 export interface Media {
 	id: string;
@@ -106,4 +107,16 @@ export async function borrarImagen(id: string): Promise<boolean> {
 
 async function borrarArchivos(id: string) {
 	await Promise.all(ANCHOS.map((w) => fs.rm(path.join(MEDIA_DIR, `${id}-${w}.webp`), { force: true })));
+}
+
+/**
+ * Video de portada: se guarda tal cual (no se recodifica en el servidor, que
+ * tiene poca RAM). Se valida por los primeros bytes, no por el nombre.
+ */
+export async function guardarVideo(buf: Buffer): Promise<string> {
+	const ext = buf.subarray(4, 8).toString('latin1') === 'ftyp' ? 'mp4' : buf.readUInt32BE(0) === 0x1a45dfa3 ? 'webm' : null;
+	if (!ext) throw new Error('formato');
+	const id = crypto.randomBytes(8).toString('hex');
+	await fs.writeFile(path.join(MEDIA_DIR, `${id}.${ext}`), buf);
+	return `/media/${id}.${ext}`;
 }

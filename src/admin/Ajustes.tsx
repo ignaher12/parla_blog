@@ -1,29 +1,46 @@
-// Pantallas de Inicio, Contacto y Papelera.
+// Edición de ajustes: el hook que carga y guarda secciones, y la pantalla de Contacto.
 import { useEffect, useState } from 'preact/hooks';
-import type { Asesora, Contacto, Inicio } from '../lib/tipos';
+import type { Ajustes, Asesora } from '../lib/tipos';
 import { api } from './api';
 import { avisar, avisarError } from './avisos';
-import { Asa, Campo, Interruptor, SelectorImagen, Tarjeta, useOrdenable } from './componentes';
+import { Asa, Campo, Interruptor, Tarjeta, useOrdenable } from './componentes';
 import { useCambiosSinGuardar } from './navegacion';
 
-function useAjuste<T>(clave: string) {
-	const [valor, setValor] = useState<T | null>(null);
-	const [original, setOriginal] = useState('');
+type Clave = keyof Ajustes;
+
+/**
+ * Carga varias secciones a la vez y guarda solo las que cambiaron. Una pantalla
+ * del panel suele editar varias secciones del sitio (Inicio: portada, cifras...).
+ */
+export function useAjustes<K extends Clave>(claves: K[]) {
+	const [valor, setValor] = useState<Pick<Ajustes, K> | null>(null);
+	const [original, setOriginal] = useState<Record<string, string>>({});
 	const [guardando, setGuardando] = useState(false);
+	const id = claves.join(',');
 	useEffect(() => {
-		api.get<T>(`/api/admin/ajustes/${clave}`).then((v) => {
+		Promise.all(claves.map((k) => api.get<Ajustes[K]>(`/api/admin/ajustes/${k}`))).then((vs) => {
+			const v = Object.fromEntries(claves.map((k, i) => [k, vs[i]])) as unknown as Pick<Ajustes, K>;
 			setValor(v);
-			setOriginal(JSON.stringify(v));
+			setOriginal(Object.fromEntries(claves.map((k) => [k, JSON.stringify(v[k])])));
 		}, avisarError);
-	}, [clave]);
-	const sucio = !!valor && JSON.stringify(valor) !== original;
+	}, [id]);
+	const cambiadas = valor ? claves.filter((k) => JSON.stringify(valor[k]) !== original[k]) : [];
+	const sucio = cambiadas.length > 0;
 	useCambiosSinGuardar(sucio);
+	const cambiar = <C extends K>(k: C, x: Ajustes[C]) => setValor((v) => (v ? { ...v, [k]: x } : v));
 	const guardar = async () => {
+		if (!valor) return;
 		setGuardando(true);
 		try {
-			const g = await api.put<T>(`/api/admin/ajustes/${clave}`, valor);
-			setValor(g);
-			setOriginal(JSON.stringify(g));
+			const nuevo = { ...valor };
+			const orig = { ...original };
+			for (const k of cambiadas) {
+				// El servidor limpia (recorta, descarta vacíos): se muestra lo que quedó.
+				nuevo[k] = await api.put<Ajustes[K]>(`/api/admin/ajustes/${k}`, valor[k]);
+				orig[k] = JSON.stringify(nuevo[k]);
+			}
+			setValor(nuevo);
+			setOriginal(orig);
 			avisar('Guardado ✓ Los cambios ya se ven en el sitio.');
 		} catch (e) {
 			avisarError(e);
@@ -31,15 +48,15 @@ function useAjuste<T>(clave: string) {
 			setGuardando(false);
 		}
 	};
-	return { valor, setValor, sucio, guardando, guardar };
+	return { valor, cambiar, sucio, guardando, guardar };
 }
 
-function BarraGuardar(p: { sucio: boolean; guardando: boolean; guardar: () => void }) {
+export function BarraGuardar(p: { sucio: boolean; guardando: boolean; guardar: () => void; ver?: string }) {
 	return (
 		<div class="barra-guardar">
 			<span>{p.sucio ? 'Tenés cambios sin guardar' : 'Todo guardado'}</span>
-			<a class="boton boton-suave" href="/" target="_blank">
-				Ver el sitio
+			<a class="boton boton-suave" href={p.ver ?? '/'} target="_blank">
+				Ver en el sitio
 			</a>
 			<button type="button" class="boton boton-principal" disabled={!p.sucio || p.guardando} onClick={p.guardar}>
 				{p.guardando ? 'Guardando…' : 'Guardar cambios'}
@@ -48,72 +65,46 @@ function BarraGuardar(p: { sucio: boolean; guardando: boolean; guardar: () => vo
 	);
 }
 
-export function EditorInicio() {
-	const { valor: v, setValor, ...g } = useAjuste<Inicio>('inicio');
-	if (!v) return <p class="cargando-pagina">Cargando…</p>;
-	const cambiar = <K extends keyof Inicio>(k: K, x: Inicio[K]) => setValor({ ...v, [k]: x });
-	return (
-		<div class="pagina">
-			<header class="pagina-cabecera">
-				<h1>Página de inicio</h1>
-				<p>Los textos y fotos de la portada del sitio.</p>
-			</header>
-			<Tarjeta titulo="Portada (lo primero que se ve)">
-				<div class="campos">
-					<Campo etiqueta="Foto de fondo" ayuda="Conviene una foto horizontal y luminosa. Si no elegís ninguna, queda la actual.">
-						<SelectorImagen valor={v.hero_imagen} alCambiar={(x) => cambiar('hero_imagen', x)} alt="Parla di Viaggi" />
-					</Campo>
-					<Campo etiqueta="Título grande" ancho="medio">
-						<input value={v.hero_titulo} maxLength={80} onInput={(e) => cambiar('hero_titulo', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Bajada" ancho="medio">
-						<input value={v.hero_subtitulo} maxLength={120} onInput={(e) => cambiar('hero_subtitulo', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Primer párrafo">
-						<textarea rows={3} value={v.hero_texto} maxLength={600} onInput={(e) => cambiar('hero_texto', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Segundo párrafo">
-						<textarea rows={3} value={v.hero_texto2} maxLength={600} onInput={(e) => cambiar('hero_texto2', e.currentTarget.value)} />
-					</Campo>
-				</div>
-			</Tarjeta>
-			<Tarjeta titulo="Sección «Viajes para mujeres»">
-				<div class="campos">
-					<Campo etiqueta="Título" ancho="medio">
-						<input value={v.mujeres_titulo} maxLength={120} onInput={(e) => cambiar('mujeres_titulo', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Frase destacada" ancho="medio">
-						<input value={v.mujeres_destacado} maxLength={120} onInput={(e) => cambiar('mujeres_destacado', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Texto">
-						<textarea rows={5} value={v.mujeres_texto} maxLength={1500} onInput={(e) => cambiar('mujeres_texto', e.currentTarget.value)} />
-					</Campo>
-					<Campo etiqueta="Foto" ayuda="Si no elegís ninguna, queda la foto actual del grupo.">
-						<SelectorImagen valor={v.mujeres_imagen} alCambiar={(x) => cambiar('mujeres_imagen', x)} alt="Grupo de viajeras" formato="cuadrado" />
-					</Campo>
-				</div>
-			</Tarjeta>
-			<BarraGuardar {...g} />
-		</div>
-	);
-}
+export const Cargando = () => <p class="cargando-pagina">Cargando…</p>;
 
 export function EditorContacto() {
-	const { valor: v, setValor, ...g } = useAjuste<Contacto>('contacto');
-	if (!v) return <p class="cargando-pagina">Cargando…</p>;
+	const { valor: v, cambiar, ...g } = useAjustes(['contacto', 'negocio']);
+	if (!v) return <Cargando />;
+	const c = v.contacto;
+	const n = v.negocio;
+	const neg = (x: Partial<typeof n>) => cambiar('negocio', { ...n, ...x });
 	return (
 		<div class="pagina">
 			<header class="pagina-cabecera">
 				<h1>Contacto</h1>
-				<p>Los WhatsApp que aparecen en el sitio y a los que llegan las consultas.</p>
+				<p>Los WhatsApp del sitio y los datos de la agencia que ve Google.</p>
 			</header>
-			<Tarjeta titulo="Asesoras" descripcion="Las consultas del sitio se reparten entre las asesoras activas. Arrastralas para cambiar el orden en que aparecen.">
-				<ListaAsesoras asesoras={v.asesoras} alCambiar={(asesoras) => setValor({ ...v, asesoras })} />
+			<Tarjeta titulo="Asesoras" descripcion="Las consultas del sitio se reparten entre las asesoras activas. Arrastralas para cambiar el orden.">
+				<ListaAsesoras asesoras={c.asesoras} alCambiar={(asesoras) => cambiar('contacto', { ...c, asesoras })} />
 			</Tarjeta>
 			<Tarjeta titulo="Redes">
 				<Campo etiqueta="Instagram" ayuda="La dirección completa del perfil.">
-					<input value={v.instagram} onInput={(e) => setValor({ ...v, instagram: e.currentTarget.value })} />
+					<input value={c.instagram} onInput={(e) => cambiar('contacto', { ...c, instagram: e.currentTarget.value })} />
 				</Campo>
+			</Tarjeta>
+			<Tarjeta titulo="Datos de la agencia" descripcion="Aparecen en el pie del sitio y en la ficha que lee Google. Lo que quede vacío no se muestra.">
+				<div class="campos">
+					<Campo etiqueta="Dirección" ancho="medio">
+						<input value={n.direccion} maxLength={160} placeholder="Calle y número" onInput={(e) => neg({ direccion: e.currentTarget.value })} />
+					</Campo>
+					<Campo etiqueta="Horario de atención" ancho="medio">
+						<input value={n.horario} maxLength={160} placeholder="Lunes a viernes de 10 a 18" onInput={(e) => neg({ horario: e.currentTarget.value })} />
+					</Campo>
+					<Campo etiqueta="Teléfono fijo" ancho="tercio">
+						<input value={n.telefono} maxLength={40} inputMode="tel" onInput={(e) => neg({ telefono: e.currentTarget.value })} />
+					</Campo>
+					<Campo etiqueta="Email" ancho="tercio">
+						<input value={n.email} maxLength={120} type="email" onInput={(e) => neg({ email: e.currentTarget.value })} />
+					</Campo>
+					<Campo etiqueta="Año de apertura" ancho="tercio">
+						<input value={n.fundacion} maxLength={4} inputMode="numeric" placeholder="Ej.: 2015" onInput={(e) => neg({ fundacion: e.currentTarget.value.replace(/\D/g, '') })} />
+					</Campo>
+				</div>
 			</Tarjeta>
 			<BarraGuardar {...g} />
 		</div>
@@ -133,7 +124,7 @@ function ListaAsesoras(p: { asesoras: Asesora[]; alCambiar: (l: Asesora[]) => vo
 							<input value={a.nombre} maxLength={40} onInput={(e) => cambiarAsesora(i, { nombre: e.currentTarget.value })} />
 						</Campo>
 						<Campo etiqueta="WhatsApp" ayuda="Con código de país, sin 0 ni 15. Ej.: 5492235261703" ancho="tercio">
-							<input inputMode="tel" value={a.whatsapp} onInput={(e) => cambiarAsesora(i, { whatsapp: e.currentTarget.value.replace(/[^d]/g, '') })} />
+							<input inputMode="tel" value={a.whatsapp} onInput={(e) => cambiarAsesora(i, { whatsapp: e.currentTarget.value.replace(/\D/g, '') })} />
 						</Campo>
 						<div class="asesora-acciones">
 							<Interruptor valor={a.activa} si="Activa" no="Pausada" alCambiar={(x) => cambiarAsesora(i, { activa: x })} />

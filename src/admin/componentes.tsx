@@ -164,7 +164,7 @@ export function SelectorImagen(p: { valor: string | null; alCambiar: (id: string
 	return (
 		<div class={`selector-imagen formato-${p.formato ?? 'ancho'} ${soltar.encima ? 'encima' : ''}`} {...soltar.props}>
 			{p.valor ? (
-				<img src={mediaUrl(p.valor, 960)} alt="" />
+				<img src={p.valor.startsWith('/') ? p.valor : mediaUrl(p.valor, 960)} alt="" />
 			) : (
 				<div class="zona-vacia">
 					<span class="zona-icono">🖼️</span>
@@ -344,6 +344,53 @@ export function ListaTextos(p: { valor: string[]; alCambiar: (l: string[]) => vo
 			<button type="button" class="boton boton-suave" onClick={() => p.alCambiar([...p.valor, ''])}>
 				+ {p.agregar}
 			</button>
+		</div>
+	);
+}
+
+// --- Listas de bloques -----------------------------------------------------------
+
+/**
+ * Lista de bloques con varios campos (testimonios, preguntas, integrantes...)
+ * que se ordenan arrastrando el asa.
+ */
+export function ListaBloques<T>(p: {
+	valor: T[];
+	alCambiar: (l: T[]) => void;
+	nuevo: () => T;
+	agregar: string;
+	titulo: (item: T, i: number) => string;
+	max?: number;
+	children: (item: T, cambiar: (c: Partial<T>) => void, i: number) => ComponentChildren;
+}) {
+	const ref = useOrdenable(p.valor, p.alCambiar, { handle: '.asa' });
+	const cambiar = (i: number, c: Partial<T>) => p.alCambiar(p.valor.map((x, j) => (j === i ? { ...x, ...c } : x)));
+	return (
+		<div>
+			<div class="itinerario-editor" ref={ref as never}>
+				{p.valor.map((item, i) => (
+					<div class="dia" key={i}>
+						<div class="dia-cabecera">
+							<Asa />
+							<span class="dia-numero">{p.titulo(item, i)}</span>
+							<button
+								type="button"
+								class="boton-icono"
+								aria-label="Quitar"
+								onClick={() => confirm('¿Quitar este bloque?') && p.alCambiar(p.valor.filter((_, j) => j !== i))}
+							>
+								✕
+							</button>
+						</div>
+						<div class="campos">{p.children(item, (c) => cambiar(i, c), i)}</div>
+					</div>
+				))}
+			</div>
+			{(!p.max || p.valor.length < p.max) && (
+				<button type="button" class="boton boton-suave" onClick={() => p.alCambiar([...p.valor, p.nuevo()])}>
+					+ {p.agregar}
+				</button>
+			)}
 		</div>
 	);
 }
