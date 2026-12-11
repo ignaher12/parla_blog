@@ -51,6 +51,10 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 			meses.map((m, i) => {
 				const n = i + 1;
 				const delMes = salidas.filter((s) => mesDeSalida(s) === n);
+				// Hasta tres, una al lado de la otra; con más, dos y un acceso a todas las del mes.
+				const MAX = 3;
+				const sobran = delMes.length > MAX;
+				const visibles = sobran ? delMes.slice(0, MAX - 1) : delMes;
 				return (
 					<div class="panel" role="tabpanel" id={`mes-${n}`} aria-labelledby={`mes-tab-${n}`} hidden={n !== inicial}>
 						<div class="intro">
@@ -69,8 +73,8 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 						</div>
 
 						{delMes.length > 0 && (
-							<ul class="salidas" aria-label={`Salidas grupales en ${mesNombre(n)}`}>
-								{delMes.map((s) => (
+							<ul class:list={["salidas", { varias: delMes.length > 1 }]} style={`--columnas: ${Math.min(delMes.length, MAX)}`} aria-label={`Salidas grupales en ${mesNombre(n)}`}>
+								{visibles.map((s) => (
 									<li>
 										<a href={`/salidas-grupales/${s.slug}/`}>
 											{s.fotos[0] ? <img src={s.fotos[0].url} alt="" loading="lazy" width="72" height="54" /> : <span class="sin-foto" />}
@@ -85,6 +89,17 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 										</a>
 									</li>
 								))}
+								{sobran && (
+									<li>
+										<a class="mas" href={`/salidas-grupales/?mes=${mesNombre(n)}`}>
+											<b>Ver las {delMes.length} salidas</b>
+											<span class="dato">de {mesNombre(n)}</span>
+											<span class="ver">
+												<Icono nombre="flecha" />
+											</span>
+										</a>
+									</li>
+								)}
 							</ul>
 						)}
 
@@ -248,7 +263,66 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 		height: 18px;
 		color: var(--coral);
 	}
+	/* Varias en el mes: columnas que se reparten el ancho, cada una compacta. */
+	.salidas.varias {
+		grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+	}
+	.varias a {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-rows: auto auto;
+		column-gap: 12px;
+		row-gap: 2px;
+		height: 100%;
+	}
+	.varias img,
+	.varias .sin-foto {
+		grid-row: 1 / 3;
+		width: 64px;
+		height: 52px;
+	}
+	.varias .etiqueta {
+		display: none;
+	}
+	.varias b {
+		grid-column: 2;
+		grid-row: 1;
+		align-self: end;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.varias .dato {
+		grid-column: 2;
+		grid-row: 2;
+		align-self: start;
+		font-size: 0.9rem;
+	}
+	.varias .ver {
+		grid-row: 1 / 3;
+		grid-column: 3;
+		font-size: 0;
+	}
+	.varias .mas {
+		grid-template-columns: minmax(0, 1fr) auto;
+		background: var(--blanco);
+		padding-left: 18px;
+	}
+	.varias .mas b,
+	.varias .mas .dato {
+		grid-column: 1;
+	}
+	.varias .mas .ver {
+		grid-column: 2;
+	}
 	@media (max-width: 700px) {
+		.salidas.varias {
+			grid-template-columns: 1fr;
+		}
+		.salidas.varias img,
+		.salidas.varias .sin-foto {
+			display: block;
+		}
 		.salidas a {
 			flex-wrap: wrap;
 			column-gap: 12px;
