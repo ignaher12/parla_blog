@@ -1,9 +1,8 @@
 ---
-// Opiniones de viajeras: en video (YouTube/Instagram) o en texto. Mientras no
-// haya material real, se ven los lugares reservados.
+// Opiniones de viajeras: en video (YouTube) o en texto. Sin opiniones cargadas,
+// la sección no se muestra.
 import { getContenido } from "../../lib/sitio";
 import Icono from "./Icono.astro";
-import Reservado from "./Reservado.astro";
 
 interface Props {
 	titulo?: boolean;
@@ -18,6 +17,7 @@ function embedYoutube(url: string) {
 }
 ---
 
+{testimonios.length > 0 && (
 <section class="seccion seccion-tinta" id="opiniones">
 	<div class="contenedor">
 		{
@@ -33,11 +33,7 @@ function embedYoutube(url: string) {
 					const embed = t.video ? embedYoutube(t.video) : null;
 					return (
 						<figure class="testimonio">
-							{embed ? (
-								<iframe src={embed} title={`Testimonio de ${t.nombre}`} loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen />
-							) : (
-								<Reservado tipo="video" etiqueta="Video testimonio (lugar reservado)" proporcion="9 / 12" />
-							)}
+							{embed && <iframe src={embed} title={`Testimonio de ${t.nombre}`} loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen />}
 							<blockquote>
 								<Icono nombre="comillas" class="comillas" />
 								<p>{t.texto}</p>
@@ -53,6 +49,7 @@ function embedYoutube(url: string) {
 		</div>
 	</div>
 </section>
+)}
 
 <style>
 	.grilla {

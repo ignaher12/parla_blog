@@ -6,7 +6,7 @@ import CabezaPagina from "../../components/sitio/CabezaPagina.astro";
 import IconoTipo from "../../components/sitio/IconoTipo.astro";
 import LlamadaFinal from "../../components/sitio/LlamadaFinal.astro";
 import { ESTACIONES, TIPOS_DESTINO, mesNombre, mesTitulo, type TipoDestino } from "../../lib/contenido";
-import { getMedia, mediaSrcset, mediaUrl } from "../../lib/media";
+import { fotoPublica } from "../../lib/fotos-sitio";
 import { listarSalidas, mesDeSalida } from "../../lib/salidas";
 import { esquemaMigas } from "../../lib/seo";
 import { getContenido } from "../../lib/sitio";
@@ -18,8 +18,8 @@ const tipos = Object.keys(TIPOS_DESTINO) as TipoDestino[];
 /** Portada del mes: la primera foto de un destino o, si no hay, la de una salida de ese mes. */
 function portada(n: number) {
 	for (const d of meses[n - 1].destinos) {
-		const m = getMedia(d.foto);
-		if (m) return { src: mediaUrl(m.id, 960), srcset: mediaSrcset(m) };
+		const f = fotoPublica(d.foto, 700);
+		if (f) return f;
 	}
 	const s = salidas.find((x) => mesDeSalida(x) === n && x.fotos[0]);
 	return s ? { src: s.fotos[0].url, srcset: s.fotos[0].srcset } : null;

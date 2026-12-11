@@ -1,7 +1,6 @@
 ---
 import { getMedia, mediaSrcset, mediaUrl } from "../../lib/media";
 import { getContenido } from "../../lib/sitio";
-import Reservado from "./Reservado.astro";
 
 interface Props {
 	/** Solo las dos primeras (las fundadoras), para el inicio. */
@@ -19,7 +18,13 @@ const personas = (resumido ? equipo.slice(0, 2) : equipo).map((p) => ({ ...p, me
 				{p.media ? (
 					<img src={mediaUrl(p.media.id, 960)} srcset={mediaSrcset(p.media)} sizes="320px" alt={p.nombre} width={p.media.ancho} height={p.media.alto} loading="lazy" />
 				) : (
-					<Reservado etiqueta={`Foto de ${p.nombre.split(" ")[0]}`} proporcion="4 / 5" />
+					<div class="iniciales" aria-hidden="true">
+						{p.nombre
+							.split(" ")
+							.slice(0, 2)
+							.map((x) => x[0])
+							.join("")}
+					</div>
 				)}
 				<h3>{p.nombre}</h3>
 				<p class="rol">{p.rol}</p>
@@ -43,6 +48,19 @@ const personas = (resumido ? equipo.slice(0, 2) : equipo).map((p) => ({ ...p, me
 		aspect-ratio: 4 / 5;
 		object-fit: cover;
 		border-radius: var(--radio);
+	}
+	/* Sin foto todavía: iniciales sobre el verde de la marca. */
+	.iniciales {
+		aspect-ratio: 4 / 5;
+		display: grid;
+		place-items: center;
+		border-radius: var(--radio);
+		background: linear-gradient(160deg, #d8ece3, #9fd0b8);
+		color: var(--verde-oscuro);
+		font-family: var(--f-titulo);
+		font-weight: 800;
+		font-size: clamp(3rem, 6vw, 4.5rem);
+		letter-spacing: 0.02em;
 	}
 	h3 {
 		font-size: 1.6rem;

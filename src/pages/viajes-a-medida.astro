@@ -3,7 +3,6 @@ import Sitio from "../layouts/Sitio.astro";
 import CabezaPagina from "../components/sitio/CabezaPagina.astro";
 import Icono from "../components/sitio/Icono.astro";
 import LlamadaFinal from "../components/sitio/LlamadaFinal.astro";
-import Reservado from "../components/sitio/Reservado.astro";
 import SeccionMeses from "../components/sitio/SeccionMeses.astro";
 import SeccionPasos from "../components/sitio/SeccionPasos.astro";
 import SeccionTestimonios from "../components/sitio/SeccionTestimonios.astro";
@@ -36,10 +35,6 @@ const salidas = await listarSalidas();
 			<Icono nombre="whatsapp" /> Contanos tu idea
 		</a>
 	</CabezaPagina>
-
-	<section class="contenedor">
-		<Reservado tipo="video" etiqueta="Video: cómo trabajamos un viaje a medida (lugar reservado)" proporcion="21 / 9" />
-	</section>
 
 	<SeccionPasos />
 	<SeccionMeses salidas={salidas} />

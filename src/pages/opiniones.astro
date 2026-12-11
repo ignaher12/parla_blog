@@ -4,6 +4,9 @@ import CabezaPagina from "../components/sitio/CabezaPagina.astro";
 import LlamadaFinal from "../components/sitio/LlamadaFinal.astro";
 import SeccionTestimonios from "../components/sitio/SeccionTestimonios.astro";
 import { esquemaMigas } from "../lib/seo";
+import { getContenido } from "../lib/sitio";
+
+const hay = getContenido().testimonios.length > 0;
 ---
 
 <Sitio
@@ -11,7 +14,10 @@ import { esquemaMigas } from "../lib/seo";
 	descripcion="Lo que cuentan quienes viajaron con Parla di Viaggi: testimonios en video y reseñas de nuestras salidas grupales y viajes a medida."
 	esquemas={[esquemaMigas([{ nombre: "Inicio", url: "/" }, { nombre: "Opiniones", url: "/opiniones/" }], Astro.site!)]}
 >
-	<CabezaPagina titulo="Opiniones" bajada="Si viajaste con nosotras, nos encantaría sumar la tuya." />
+	<CabezaPagina
+		titulo="Opiniones"
+		bajada={hay ? "Si viajaste con nosotras, nos encantaría sumar la tuya." : "Estamos juntando las opiniones de quienes viajaron con nosotras. Si viajaste con Parla, contanos cómo te fue."}
+	/>
 	<SeccionTestimonios titulo={false} />
 	<div style="height:96px"></div>
 	<LlamadaFinal />

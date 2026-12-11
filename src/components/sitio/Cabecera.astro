@@ -1,5 +1,5 @@
 ---
-import { NAVEGACION } from "../../lib/sitio";
+import { navegacion } from "../../lib/sitio";
 import Icono from "./Icono.astro";
 
 interface Props {
@@ -20,7 +20,7 @@ const actual = Astro.url.pathname;
 		<nav class="nav" aria-label="Principal" id="nav-principal">
 			<ul>
 				{
-					NAVEGACION.map((n) => (
+					navegacion().map((n) => (
 						<li>
 							<a href={n.href} aria-current={actual.startsWith(n.href) ? "page" : undefined}>
 								{n.texto}

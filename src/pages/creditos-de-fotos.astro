@@ -1,0 +1,59 @@
+---
+// Créditos que piden las licencias Creative Commons de las fotos y el video
+// que vienen con el sitio. Desaparece del pie cuando la agencia las reemplaza.
+import Sitio from "../layouts/Sitio.astro";
+import CabezaPagina from "../components/sitio/CabezaPagina.astro";
+import { creditosEnUso } from "../lib/sitio";
+
+const creditos = creditosEnUso();
+---
+
+<Sitio titulo="Créditos de fotos" descripcion="Autores y licencias de las fotos y videos de Wikimedia Commons que usa el sitio de Parla di Viaggi." noindex>
+	<CabezaPagina titulo="Créditos" acento="de fotos" bajada="Algunas fotos y el video de portada son de Wikimedia Commons y se usan según su licencia." />
+	<div class="contenedor">
+		<ul class="creditos">
+			{
+				creditos.map((c) => (
+					<li>
+						<b>{c.titulo}</b>
+						<span>
+							Foto: <a href={c.fuente} target="_blank" rel="noopener">{c.autor || "Wikimedia Commons"}</a> ·{" "}
+							{c.licenciaUrl ? (
+								<a href={c.licenciaUrl} target="_blank" rel="noopener license">
+									{c.licencia}
+								</a>
+							) : (
+								c.licencia
+							)}
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+	<div style="height:96px"></div>
+</Sitio>
+
+<style>
+	.creditos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: 14px 32px;
+	}
+	li {
+		display: grid;
+		gap: 2px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--linea);
+	}
+	span {
+		color: var(--tinta-suave);
+		font-size: 0.9rem;
+	}
+	a {
+		color: inherit;
+	}
+</style>

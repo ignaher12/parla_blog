@@ -2,14 +2,14 @@
 import type { APIRoute } from 'astro';
 import { MESES } from '../lib/contenido';
 import { listarSalidas } from '../lib/salidas';
-import { NAVEGACION } from '../lib/sitio';
+import { navegacion } from '../lib/sitio';
 
 export const GET: APIRoute = async ({ site }) => {
 	const base = site!.origin;
 	const salidas = await listarSalidas();
 	const urls: { loc: string; lastmod?: string }[] = [
 		{ loc: '/' },
-		...NAVEGACION.map((n) => ({ loc: n.href })),
+		...navegacion().map((n) => ({ loc: n.href })),
 		...MESES.map((m) => ({ loc: `/cuando-viajar/${m}/` })),
 		...salidas.filter((s) => !s.ejemplo).map((s) => ({ loc: `/salidas-grupales/${s.slug}/`, lastmod: s.actualizado.slice(0, 10) })),
 	];

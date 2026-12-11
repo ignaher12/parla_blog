@@ -2,7 +2,7 @@
 // Un destino recomendado para un mes: foto (o una placa con el ícono del tipo
 // si todavía no hay foto), región, tipo y por qué conviene ese mes.
 import { TIPOS_DESTINO, mesNombre, type DestinoMes } from "../../lib/contenido";
-import { getMedia, mediaSrcset, mediaUrl } from "../../lib/media";
+import { fotoPublica } from "../../lib/fotos-sitio";
 import { whatsappPrincipal } from "../../lib/sitio";
 import Icono from "./Icono.astro";
 import IconoTipo from "./IconoTipo.astro";
@@ -14,7 +14,7 @@ interface Props {
 	formato?: "tarjeta" | "grande";
 }
 const { destino: d, mes, formato = "tarjeta" } = Astro.props;
-const foto = getMedia(d.foto);
+const foto = fotoPublica(d.foto, formato === "grande" ? 1400 : 700);
 const consulta = whatsappPrincipal(`Hola! Me gustaría viajar a ${d.nombre} en ${mesNombre(mes)}.`);
 ---
 
@@ -22,7 +22,7 @@ const consulta = whatsappPrincipal(`Hola! Me gustaría viajar a ${d.nombre} en $
 	<div class="imagen">
 		{
 			foto ? (
-				<img src={mediaUrl(foto.id, 960)} srcset={mediaSrcset(foto)} sizes={formato === "grande" ? "(max-width: 800px) 100vw, 50vw" : "(max-width: 700px) 100vw, 33vw"} alt={foto.alt || d.nombre} width={foto.ancho} height={foto.alto} loading="lazy" />
+				<img src={foto.src} srcset={foto.srcset} sizes={formato === "grande" ? "(max-width: 800px) 100vw, 50vw" : "(max-width: 700px) 100vw, 33vw"} alt={foto.alt || d.nombre} width={foto.ancho} height={foto.alto} loading="lazy" />
 			) : (
 				<div class="placa">
 					<IconoTipo tipo={d.tipo} class="icono-tipo" />

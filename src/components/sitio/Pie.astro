@@ -1,10 +1,11 @@
 ---
-import { contacto, getContenido, NAVEGACION, whatsappUrl } from "../../lib/sitio";
+import { contacto, creditosEnUso, getContenido, navegacion, whatsappUrl } from "../../lib/sitio";
 import Icono from "./Icono.astro";
 
 const { asesoras, instagram } = contacto();
 const { negocio } = getContenido();
 const anio = new Date().getFullYear();
+const hayCreditos = creditosEnUso().length > 0;
 ---
 
 <footer class="pie">
@@ -20,7 +21,7 @@ const anio = new Date().getFullYear();
 				<p class="titulo">El sitio</p>
 				<ul>
 					<li><a href="/">Inicio</a></li>
-					{NAVEGACION.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}
+					{navegacion().map((n) => <li><a href={n.href}>{n.texto}</a></li>)}
 				</ul>
 			</nav>
 
@@ -55,7 +56,15 @@ const anio = new Date().getFullYear();
 			</div>
 		</div>
 		<div class="abajo">
-			<span>© {anio} Parla di Viaggi · {negocio.ciudad}, {negocio.provincia}</span>
+			<span>
+				© {anio} Parla di Viaggi · {negocio.ciudad}, {negocio.provincia}
+				{hayCreditos && (
+					<>
+						{" · "}
+						<a class="creditos" href="/creditos-de-fotos/">Créditos de fotos</a>
+					</>
+				)}
+			</span>
 			<!-- Crédito con la marca de Karta como en la página pública de viajes (MarcaKarta, tamaño footer), en claro por el fondo oscuro. -->
 			<a class="creado" href="https://karta.com.ar/" target="_blank" rel="noopener">
 				<span>Creado por</span>

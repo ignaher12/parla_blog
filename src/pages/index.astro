@@ -9,7 +9,7 @@ import SeccionPasos from "../components/sitio/SeccionPasos.astro";
 import SeccionPreguntas from "../components/sitio/SeccionPreguntas.astro";
 import SeccionTestimonios from "../components/sitio/SeccionTestimonios.astro";
 import TarjetaSalida from "../components/sitio/TarjetaSalida.astro";
-import { getMedia, mediaUrl } from "../lib/media";
+import { fotoPublica } from "../lib/fotos-sitio";
 import { listarSalidas } from "../lib/salidas";
 import { esquemaPreguntas } from "../lib/seo";
 import { getContenido, whatsappPrincipal } from "../lib/sitio";
@@ -17,7 +17,9 @@ import { getContenido, whatsappPrincipal } from "../lib/sitio";
 const c = getContenido();
 const salidas = await listarSalidas();
 const proximas = [...salidas].sort((a, b) => Number(b.destacada) - Number(a.destacada) || a.fechaInicio.localeCompare(b.fechaInicio)).slice(0, 3);
-const fondo = c.hero.imagen ? (getMedia(c.hero.imagen) ? mediaUrl(c.hero.imagen, 1600) : c.hero.imagen) : "/imgs/bg-img.jpg";
+const fondo = fotoPublica(c.hero.imagen, 1600)?.src ?? "/imgs/bg-img.jpg";
+const fotoMedida = fotoPublica(c.caminos.medida_imagen, 960);
+const fotoMujeres = fotoPublica(c.mujeres.imagen, 960);
 const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["));
 ---
 
@@ -59,7 +61,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 		<div class="contenedor caminos">
 			<a class="camino medida" href="/viajes-a-medida/">
 				<div class="camino-foto">
-					{c.caminos.medida_imagen ? <img src={getMedia(c.caminos.medida_imagen) ? mediaUrl(c.caminos.medida_imagen, 960) : c.caminos.medida_imagen} alt="Viaje a medida de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto o video de un viaje a medida" proporcion="16 / 10" />}
+					{fotoMedida ? <img src={fotoMedida.src} srcset={fotoMedida.srcset} sizes="(max-width: 800px) 100vw, 50vw" alt={fotoMedida.alt || "Viaje a medida de Parla di Viaggi"} loading="lazy" /> : <Reservado etiqueta="Foto o video de un viaje a medida" proporcion="16 / 10" />}
 				</div>
 				<div class="camino-texto">
 					<h2>{c.caminos.medida_titulo}</h2>
@@ -124,7 +126,7 @@ const cifrasReales = c.cifras.filter((x) => x.valor && !x.valor.startsWith("["))
 	<section class="seccion">
 		<div class="contenedor mujeres">
 			<div class="mujeres-foto">
-				{c.mujeres.imagen ? <img src={getMedia(c.mujeres.imagen) ? mediaUrl(c.mujeres.imagen, 960) : c.mujeres.imagen} alt="Grupo de viajeras de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto de un viaje de mujeres" />}
+				{fotoMujeres ? <img src={fotoMujeres.src} srcset={fotoMujeres.srcset} sizes="(max-width: 800px) 100vw, 50vw" alt="Grupo de viajeras de Parla di Viaggi" loading="lazy" /> : <Reservado etiqueta="Foto de un viaje de mujeres" />}
 			</div>
 			<div>
 				<h2>{c.mujeres.titulo}</h2>

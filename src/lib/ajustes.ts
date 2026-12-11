@@ -2,6 +2,7 @@
 // sitio. Cada sección se guarda como una fila de `ajustes` (JSON) y queda en el
 // historial al cambiar. Mientras una sección no se guarde, se usa el valor
 // inicial de contenido.ts.
+import { VIDEO_SITIO } from './fotos-sitio';
 import { CONTENIDO_POR_DEFECTO, REGIONES, TIPOS_DESTINO, type Contenido, type DestinoMes, type Mes, type Region, type TipoDestino } from './contenido';
 import { getDb, registrarHistorial } from './db';
 import type { Ajustes, Contacto } from './tipos';
@@ -86,9 +87,10 @@ const imagen = (v: unknown): string | null => {
 	return null;
 };
 
-/** Video de portada subido al panel (/media/<id>.mp4). */
+/** Video de portada: subido al panel (/media/<id>.mp4) o el que viene con el sitio. */
 const videoPortada = (v: unknown): string | null =>
-	typeof v === 'string' && /^\/media\/[a-f0-9]{16}\.(mp4|webm)$/.test(v) ? v : null;
+	typeof v === 'string' && v in VIDEO_SITIO ? v :
+	typeof v === 'string' &&/^\/media\/[a-f0-9]{16}\.(mp4|webm)$/.test(v) ? v : null;
 
 /** Link a un video de YouTube (es el único que se puede incrustar sin cookies). */
 const videoYoutube = (v: unknown): string | null => {
