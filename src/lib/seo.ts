@@ -102,7 +102,7 @@ export function esquemaDestinosDelMes(mes: string, destinos: DestinoMes[]) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'ItemList',
-		name: `Adónde viajar en ${mes}`,
+		name: `A dónde viajar en ${mes}`,
 		itemListElement: destinos.map((d, i) => ({
 			'@type': 'ListItem',
 			position: i + 1,

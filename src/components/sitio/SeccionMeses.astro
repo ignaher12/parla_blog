@@ -1,5 +1,5 @@
 ---
-// "Adónde ir según el mes": doce pestañas, todas en el HTML (para Google); el
+// "A dónde ir según el mes": doce pestañas, todas en el HTML (para Google); el
 // JS solo cambia cuál se ve. Cada mes muestra sus destinos con foto y las
 // salidas grupales que salen ese mes.
 import { mesNombre, mesTitulo } from "../../lib/contenido";
@@ -21,7 +21,7 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 <section class="seccion seccion-menta" id="cuando-viajar">
 	<div class="contenedor">
 		<div class="encabezado">
-			<h2>Adónde ir <span class="acento">según el mes</span></h2>
+			<h2>A dónde ir <span class="acento">según el mes</span></h2>
 			<a class="enlace-flecha" href="/cuando-viajar/">Los 12 meses</a>
 		</div>
 
@@ -37,13 +37,16 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 						tabindex={i + 1 === inicial ? 0 : -1}
 					>
 						{mesTitulo(i + 1).slice(0, 3)}
-						{conSalidas.has(i + 1) && <span class="punto" title="Hay salida grupal" />}
+						{conSalidas.has(i + 1) && (
+							<span class="punto" title="Hay salida grupal">
+								<span class="sr-only">, con salida grupal</span>
+							</span>
+						)}
 					</button>
 				))
 			}
 		</div>
-		<p class="referencia"><span class="punto" /> Meses con salida grupal</p>
-
+		<div class="paneles">
 		{
 			meses.map((m, i) => {
 				const n = i + 1;
@@ -65,37 +68,37 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 							</div>
 						</div>
 
+						{delMes.length > 0 && (
+							<ul class="salidas" aria-label={`Salidas grupales en ${mesNombre(n)}`}>
+								{delMes.map((s) => (
+									<li>
+										<a href={`/salidas-grupales/${s.slug}/`}>
+											{s.fotos[0] ? <img src={s.fotos[0].url} alt="" loading="lazy" width="72" height="54" /> : <span class="sin-foto" />}
+											<span class="etiqueta">Salida grupal</span>
+											<b>{s.titulo}</b>
+											<span class="dato">
+												{fechaCorta(s.fechaInicio)} · {ESTADOS_SALIDA[s.estado]}
+											</span>
+											<span class="ver">
+												Ver salida <Icono nombre="flecha" />
+											</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
+
 						<div class="grilla">
 							{m.destinos.map((d) => (
 								<TarjetaDestino destino={d} mes={n} />
 							))}
 						</div>
 
-						{delMes.length > 0 && (
-							<div class="salidas">
-								<p class="rotulo">Salidas grupales en {mesNombre(n)}</p>
-								<ul>
-									{delMes.map((s) => (
-										<li>
-											<a href={`/salidas-grupales/${s.slug}/`}>
-												{s.fotos[0] ? <img src={s.fotos[0].url} alt="" loading="lazy" width="96" height="72" /> : <span class="sin-foto" />}
-												<span class="dato">
-													<b>{s.titulo}</b>
-													<small>
-														{fechaCorta(s.fechaInicio)} · {ESTADOS_SALIDA[s.estado]}
-													</small>
-												</span>
-												<Icono nombre="flecha" class="ir" />
-											</a>
-										</li>
-									))}
-								</ul>
-							</div>
-						)}
 					</div>
 				);
 			})
 		}
+		</div>
 	</div>
 </section>
 
@@ -145,16 +148,18 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 		top: 7px;
 		right: 9px;
 	}
-	.referencia {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 10px 0 28px;
-		font-size: 0.85rem;
-		color: var(--gris);
+	/* Los doce paneles ocupan la misma celda: la sección mide siempre lo que el
+	   mes más alto y no salta al cambiar de pestaña. */
+	.paneles {
+		display: grid;
+		margin-top: 28px;
+	}
+	.panel {
+		grid-area: 1 / 1;
 	}
 	.panel[hidden] {
-		display: none;
+		display: block;
+		visibility: hidden;
 	}
 	.intro {
 		display: flex;
@@ -185,53 +190,84 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 		gap: 20px;
 	}
 	.salidas {
-		margin-top: 28px;
-	}
-	.rotulo {
-		font-weight: 700;
-		margin: 0 0 10px;
-	}
-	.salidas ul {
 		list-style: none;
-		margin: 0;
+		margin: 0 0 20px;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-		gap: 12px;
+		gap: 10px;
 	}
 	.salidas a {
 		display: flex;
-		gap: 14px;
 		align-items: center;
-		text-decoration: none;
-		padding: 10px;
-		padding-right: 18px;
-		background: var(--blanco);
+		gap: 14px;
+		padding: 8px 18px 8px 8px;
 		border-radius: 14px;
-		box-shadow: var(--sombra);
+		background: #fdf0eb;
+		border: 1px solid #f6d3c6;
+		text-decoration: none;
+		transition: border-color 0.15s ease;
+	}
+	.salidas a:hover {
+		border-color: var(--coral);
 	}
 	.salidas img,
 	.sin-foto {
-		width: 96px;
-		height: 72px;
+		width: 72px;
+		height: 54px;
 		border-radius: 10px;
 		object-fit: cover;
 		flex: none;
 		background: var(--verde-claro);
 	}
-	.dato {
-		display: grid;
-		gap: 2px;
-		flex: 1;
-	}
-	.dato small {
-		color: var(--gris);
-	}
-	.salidas a > :global(svg) {
-		width: 20px;
-		height: 20px;
+	.salidas .etiqueta {
 		flex: none;
-		color: var(--verde);
+		padding: 3px 10px;
+		border-radius: 999px;
+		background: var(--coral);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.salidas b {
+		font-size: 1.05rem;
+	}
+	.salidas .dato {
+		color: var(--tinta-suave);
+	}
+	.salidas .ver {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-weight: 700;
+		color: var(--tinta);
+		white-space: nowrap;
+	}
+	.salidas .ver > :global(svg) {
+		width: 18px;
+		height: 18px;
+		color: var(--coral);
+	}
+	@media (max-width: 700px) {
+		.salidas a {
+			flex-wrap: wrap;
+			column-gap: 12px;
+			row-gap: 4px;
+		}
+		.salidas img,
+		.sin-foto {
+			display: none;
+		}
+		.salidas b {
+			flex-basis: 100%;
+			order: 2;
+		}
+		.salidas .dato {
+			order: 3;
+		}
+		.salidas .ver {
+			display: none;
+		}
 	}
 	@media (max-width: 960px) {
 		.pestanas {
@@ -249,6 +285,7 @@ const conSalidas = new Set(salidas.map(mesDeSalida));
 			t.tabIndex = activa ? 0 : -1;
 			document.getElementById(t.getAttribute("aria-controls")!)?.toggleAttribute("hidden", !activa);
 		}
+		document.dispatchEvent(new Event("cambio-panel"));
 	};
 	tabs.forEach((t, i) => {
 		t.addEventListener("click", () => elegir(t));

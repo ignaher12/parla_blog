@@ -31,7 +31,7 @@ const anio = new Date().getFullYear();
 						asesoras.map((a) => (
 							<li>
 								<a href={whatsappUrl(a.whatsapp)} target="_blank" rel="noopener">
-									<Icono nombre="whatsapp" /> {a.nombre}
+									WhatsApp de {a.nombre}
 								</a>
 							</li>
 						))
@@ -58,13 +58,21 @@ const anio = new Date().getFullYear();
 			<span>© {anio} Parla di Viaggi · {negocio.ciudad}, {negocio.provincia}</span>
 		</div>
 	</div>
+	<!-- Mismo "Creado con" que la página pública de viajes de Karta (MarcaKarta, tamaño footer). -->
+	<a class="creado" href="https://karta.com.ar/" target="_blank" rel="noopener">
+		<span>Creado con</span>
+		<span class="karta-marca">
+			<img src="/imgs/karta.png" alt="" width="20" height="20" loading="lazy" />
+			<span class="karta-palabra">karta</span>
+		</span>
+	</a>
 </footer>
 
 <style>
 	.pie {
 		background: var(--tinta);
 		color: #c9d1cd;
-		padding: 72px 0 120px;
+		padding: 72px 0 0;
 		font-size: 0.95rem;
 	}
 	.arriba {
@@ -131,6 +139,45 @@ const anio = new Date().getFullYear();
 		border-top: 1px solid #2b322f;
 		font-size: 0.85rem;
 		color: #8b9590;
+	}
+	.creado {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 8px;
+		margin-top: 56px;
+		padding: 16px 16px 32px;
+		background: var(--papel);
+		color: #737373;
+		font-size: 0.75rem;
+	}
+	.creado:hover {
+		color: #525252;
+	}
+	.karta-marca {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	/* Isotipo en teja con borde y sombra dura, como MarcaKarta. */
+	.karta-marca img {
+		display: block;
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		border-radius: 5px;
+		border: 1.5px solid #191510;
+		box-shadow: 1.5px 1.5px 0 #191510;
+		object-fit: cover;
+	}
+	.karta-palabra {
+		font-family: "Bricolage Grotesque", system-ui, sans-serif;
+		font-weight: 800;
+		font-variation-settings: "wdth" 92;
+		letter-spacing: -0.06em;
+		font-size: 1rem;
+		line-height: 1;
+		color: #191510;
 	}
 	@media (max-width: 760px) {
 		.arriba {

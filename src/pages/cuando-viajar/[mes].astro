@@ -1,5 +1,5 @@
 ---
-// Página de cada mes: pensada para búsquedas tipo "adónde viajar en abril" y
+// Página de cada mes: pensada para búsquedas tipo "a dónde viajar en abril" y
 // para que los asistentes de IA citen una respuesta directa.
 import Sitio from "../../layouts/Sitio.astro";
 import CabezaPagina from "../../components/sitio/CabezaPagina.astro";
@@ -24,11 +24,11 @@ const respuesta = `En ${nombre} conviene viajar a ${m.destinos.map((d) => d.nomb
 ---
 
 <Sitio
-	titulo={`Adónde viajar en ${nombre}: destinos recomendados`}
+	titulo={`A dónde viajar en ${nombre}: destinos recomendados`}
 	descripcion={`${m.titulo}. Destinos recomendados para viajar en ${nombre}: ${m.destinos.map((d) => d.nombre).join(", ")}. Salidas grupales y viajes a medida.`}
 	mensajeWhatsApp={`Hola! Quiero viajar en ${nombre}.`}
 	esquemas={[
-		esquemaPreguntas([{ pregunta: `¿Adónde viajar en ${nombre}?`, respuesta }]),
+		esquemaPreguntas([{ pregunta: `¿A dónde viajar en ${nombre}?`, respuesta }]),
 		esquemaDestinosDelMes(nombre, m.destinos),
 		esquemaMigas(
 			[
@@ -40,7 +40,7 @@ const respuesta = `En ${nombre} conviene viajar a ${m.destinos.map((d) => d.nomb
 		),
 	]}
 >
-	<CabezaPagina titulo="Adónde viajar" acento={`en ${nombre}`} bajada={`${m.titulo}. ${m.texto} En Argentina es ${estacionDe(n).toLowerCase()}.`} />
+	<CabezaPagina titulo="A dónde viajar" acento={`en ${nombre}`} bajada={`${m.titulo}. ${m.texto} En Argentina es ${estacionDe(n).toLowerCase()}.`} />
 
 	<section class="contenedor destinos">
 		{

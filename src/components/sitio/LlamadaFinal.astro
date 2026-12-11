@@ -10,7 +10,7 @@ interface Props {
 	mensaje?: string;
 }
 const {
-	titulo = "¿Adónde",
+	titulo = "¿A dónde",
 	acento = "querés ir?",
 	texto = "Contanos tu idea y armamos juntas el viaje. Te respondemos por WhatsApp.",
 	mensaje = "Hola! Quiero armar un viaje.",
@@ -38,6 +38,12 @@ const { asesoras } = contacto();
 <style>
 	.llamada {
 		padding: 0 0 clamp(64px, 9vw, 120px);
+	}
+	/* Después de una franja de color no hay aire heredado: la caja quedaría
+	   pegada al borde de la franja. */
+	:global(.seccion-tinta) + .llamada,
+	:global(.seccion-menta) + .llamada {
+		padding-top: clamp(56px, 8vw, 104px);
 	}
 	.caja {
 		position: relative;

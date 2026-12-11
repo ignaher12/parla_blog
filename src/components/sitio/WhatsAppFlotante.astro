@@ -1,6 +1,7 @@
 ---
 // Botón flotante de WhatsApp. Con una asesora abre el chat directo; con varias,
-// despliega la lista para elegir con quién hablar.
+// despliega la lista para elegir con quién hablar. Se esconde mientras haya
+// otro botón de WhatsApp a la vista, para no tener dos o tres en pantalla.
 import { contacto, whatsappUrl } from "../../lib/sitio";
 import Icono from "./Icono.astro";
 
@@ -50,6 +51,14 @@ const { asesoras } = contacto();
 		flex-direction: column;
 		align-items: flex-end;
 		gap: 12px;
+		transition:
+			opacity 0.2s ease,
+			transform 0.2s ease;
+	}
+	.wa.oculto {
+		opacity: 0;
+		transform: translateY(12px) scale(0.9);
+		pointer-events: none;
 	}
 	.principal {
 		width: 60px;
@@ -122,6 +131,28 @@ const { asesoras } = contacto();
 		lista?.toggleAttribute("hidden", !abrir);
 		boton.setAttribute("aria-expanded", String(abrir));
 	});
+	// Botones de WhatsApp de la página (no los enlaces de texto del pie).
+	const wa = document.querySelector<HTMLElement>("[data-wa]");
+	const otros = [...document.querySelectorAll<HTMLElement>('a.boton[href^="https://wa.me"]')].filter((a) => !wa?.contains(a));
+	if (wa && otros.length && "IntersectionObserver" in window) {
+		// En pantalla = cruza el viewport y no está en un panel oculto (pestañas).
+		const enPantalla = new Set<HTMLElement>();
+		const actualizar = () => {
+			const ocultar = [...enPantalla].some((a) => a.checkVisibility?.({ visibilityProperty: true }) ?? true);
+			wa.classList.toggle("oculto", ocultar);
+			wa.toggleAttribute("inert", ocultar);
+			if (ocultar) {
+				lista?.setAttribute("hidden", "");
+				boton?.setAttribute("aria-expanded", "false");
+			}
+		};
+		const observador = new IntersectionObserver((entradas) => {
+			for (const e of entradas) (e.isIntersecting ? enPantalla.add(e.target as HTMLElement) : enPantalla.delete(e.target as HTMLElement));
+			actualizar();
+		});
+		document.addEventListener("cambio-panel", actualizar);
+		otros.forEach((a) => observador.observe(a));
+	}
 	document.addEventListener("click", (e) => {
 		if (lista && !lista.contains(e.target as Node)) {
 			lista.setAttribute("hidden", "");

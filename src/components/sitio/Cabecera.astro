@@ -1,5 +1,5 @@
 ---
-import { NAVEGACION, whatsappPrincipal } from "../../lib/sitio";
+import { NAVEGACION } from "../../lib/sitio";
 import Icono from "./Icono.astro";
 
 interface Props {
@@ -29,9 +29,6 @@ const actual = Astro.url.pathname;
 					))
 				}
 			</ul>
-			<a class="boton boton-verde boton-nav" href={whatsappPrincipal("Hola! Quiero consultar por un viaje.")} target="_blank" rel="noopener">
-				<Icono nombre="whatsapp" /> Escribinos
-			</a>
 		</nav>
 
 		<button class="abrir" type="button" aria-expanded="false" aria-controls="nav-principal" data-abrir-menu>
@@ -128,10 +125,6 @@ const actual = Astro.url.pathname;
 	.nav ul a:hover,
 	.nav ul a[aria-current="page"] {
 		border-bottom-color: var(--verde);
-	}
-	.boton-nav {
-		padding: 0.7em 1.15em;
-		font-size: 0.9rem;
 	}
 	.abrir {
 		display: none;
