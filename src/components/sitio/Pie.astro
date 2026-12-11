@@ -56,23 +56,23 @@ const anio = new Date().getFullYear();
 		</div>
 		<div class="abajo">
 			<span>© {anio} Parla di Viaggi · {negocio.ciudad}, {negocio.provincia}</span>
+			<!-- Mismo "Creado con" que la página pública de viajes de Karta (MarcaKarta, tamaño footer), en claro por el fondo oscuro. -->
+			<a class="creado" href="https://karta.com.ar/" target="_blank" rel="noopener">
+				<span>Creado con</span>
+				<span class="karta-marca">
+					<img src="/imgs/karta.png" alt="" width="20" height="20" loading="lazy" />
+					<span class="karta-palabra">karta</span>
+				</span>
+			</a>
 		</div>
 	</div>
-	<!-- Mismo "Creado con" que la página pública de viajes de Karta (MarcaKarta, tamaño footer). -->
-	<a class="creado" href="https://karta.com.ar/" target="_blank" rel="noopener">
-		<span>Creado con</span>
-		<span class="karta-marca">
-			<img src="/imgs/karta.png" alt="" width="20" height="20" loading="lazy" />
-			<span class="karta-palabra">karta</span>
-		</span>
-	</a>
 </footer>
 
 <style>
 	.pie {
 		background: var(--tinta);
 		color: #c9d1cd;
-		padding: 72px 0 0;
+		padding: 72px 0 120px;
 		font-size: 0.95rem;
 	}
 	.arriba {
@@ -140,19 +140,16 @@ const anio = new Date().getFullYear();
 		font-size: 0.85rem;
 		color: #8b9590;
 	}
-	.creado {
-		display: flex;
-		justify-content: center;
+	.abajo {
 		align-items: center;
-		gap: 8px;
-		margin-top: 56px;
-		padding: 16px 16px 32px;
-		background: var(--papel);
-		color: #737373;
-		font-size: 0.75rem;
 	}
-	.creado:hover {
-		color: #525252;
+	.creado {
+		gap: 8px;
+		color: #8b9590;
+		font-size: 0.8rem;
+	}
+	.creado:hover .karta-palabra {
+		color: #fff;
 	}
 	.karta-marca {
 		display: inline-flex;
@@ -166,8 +163,8 @@ const anio = new Date().getFullYear();
 		height: 20px;
 		margin: 0;
 		border-radius: 5px;
-		border: 1.5px solid #191510;
-		box-shadow: 1.5px 1.5px 0 #191510;
+		border: 1.5px solid #e8ecea;
+		box-shadow: 1.5px 1.5px 0 #e8ecea;
 		object-fit: cover;
 	}
 	.karta-palabra {
@@ -177,7 +174,7 @@ const anio = new Date().getFullYear();
 		letter-spacing: -0.06em;
 		font-size: 1rem;
 		line-height: 1;
-		color: #191510;
+		color: var(--papel);
 	}
 	@media (max-width: 760px) {
 		.arriba {
